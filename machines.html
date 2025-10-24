@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Electrical Machines Quiz</title>
+<style>
+  body {
+    font-family: "Poppins", sans-serif;
+    background: linear-gradient(135deg, #0f2027, #203a43, #2c5364);
+    color: #fff;
+    text-align: center;
+    margin: 0;
+    padding: 0;
+  }
+
+  header {
+    background: rgba(0, 0, 0, 0.6);
+    padding: 20px;
+    font-size: 1.8rem;
+    font-weight: 600;
+    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.4);
+  }
+
+  .container {
+    max-width: 750px;
+    margin: 40px auto;
+    background: rgba(255,255,255,0.1);
+    padding: 35px;
+    border-radius: 20px;
+    box-shadow: 0 4px 25px rgba(0,0,0,0.5);
+    backdrop-filter: blur(10px);
+  }
+
+  h2 {
+    color: #00ffb3;
+    text-shadow: 0 0 10px #00ffb3;
+  }
+
+  .question { font-size: 1.1rem; margin: 20px 0; }
+
+  .option {
+    display: block;
+    background: rgba(255,255,255,0.2);
+    color: #fff;
+    border: none;
+    border-radius: 10px;
+    margin: 10px auto;
+    padding: 12px;
+    width: 80%;
+    cursor: pointer;
+    font-weight: 500;
+    transition: 0.3s;
+  }
+
+  .option:hover { background: #00ffb3; color: #000; }
+
+  .hidden { display: none; }
+
+  .btn {
+    background: linear-gradient(90deg, #ff512f, #dd2476);
+    color: white;
+    padding: 12px 25px;
+    border: none;
+    border-radius: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    margin-top: 25px;
+    transition: 0.3s;
+  }
+
+  .btn:hover { transform: scale(1.05); background: #00ffb3; color: #000; }
+
+  .result { font-size: 1.2rem; font-weight: 600; margin-top: 20px; }
+
+  .badge {
+    background: gold;
+    color: black;
+    font-weight: 700;
+    padding: 8px 15px;
+    border-radius: 12px;
+    margin-top: 15px;
+    display: inline-block;
+  }
+
+  .golden-badge {
+    background: linear-gradient(45deg, gold, orange, gold);
+    color: #111;
+    font-size: 1.3rem;
+    padding: 12px 20px;
+    border-radius: 15px;
+    animation: glow 1.2s infinite alternate;
+  }
+
+  @keyframes glow {
+    from { box-shadow: 0 0 10px gold; }
+    to { box-shadow: 0 0 25px orange; }
+  }
+</style>
+</head>
+<body>
+<header>⚙️ Electrical Machines Quiz</header>
+
+<div class="container">
+  <h2 id="stage-title">Stage 1: Easy</h2>
+
+  <div id="quiz">
+    <div id="question-container">
+      <div id="question" class="question"></div>
+      <div id="options"></div>
+    </div>
+    <button id="next-btn" class="btn hidden" onclick="nextQuestion()">Next</button>
+  </div>
+
+  <div id="result-container" class="hidden">
+    <h2>🎯 Stage Complete!</h2>
+    <p class="result" id="score"></p>
+    <div id="badge"></div>
+    <button id="next-stage-btn" class="btn" onclick="goToNextStage()">Next Stage →</button>
+    <button id="retry-btn" class="btn hidden" onclick="retryStage()">↻ Retry Stage</button>
+  </div>
+</div>
+
+<script>
+const allQuestions = {
+  easy: [
+    { q: "The device that converts electrical energy into mechanical energy is?", o: ["Generator", "Transformer", "Motor", "Rectifier"], a: "Motor" },
+    { q: "Which of these is a rotating electrical machine?", o: ["Battery", "DC Motor", "Rectifier", "Resistor"], a: "DC Motor" },
+    { q: "In a DC generator, commutator converts?", o: ["AC to DC", "DC to AC", "Voltage to current", "Power to energy"], a: "AC to DC" },
+    { q: "Which type of motor is used in ceiling fans?", o: ["DC shunt motor", "Synchronous motor", "Single-phase induction motor", "Stepper motor"], a: "Single-phase induction motor" },
+    { q: "The part of the DC machine that houses the windings is called?", o: ["Field winding", "Armature", "Stator", "Brush"], a: "Armature" },
+    { q: "Transformers work on the principle of?", o: ["Self-induction", "Mutual induction", "Faraday’s law of electrolysis", "Coulomb’s law"], a: "Mutual induction" },
+    { q: "In an induction motor, rotor current is produced by?", o: ["Battery", "Slip rings", "Electromagnetic induction", "External DC supply"], a: "Electromagnetic induction" },
+    { q: "Efficiency of an ideal transformer is?", o: ["0%", "100%", "50%", "25%"], a: "100%" },
+    { q: "Which losses occur in transformer cores?", o: ["Copper losses", "Eddy current & hysteresis losses", "Mechanical losses", "Dielectric losses"], a: "Eddy current & hysteresis losses" },
+    { q: "Slip in an induction motor is defined as?", o: ["Ns/N", "(Ns - N)/Ns", "N/Ns", "None"], a: "(Ns - N)/Ns" }
+  ],
+  medium: [
+    { q: "In a DC machine, brushes are made of?", o: ["Copper", "Aluminium", "Carbon", "Iron"], a: "Carbon" },
+    { q: "What is the frequency of rotor current in a synchronous motor?", o: ["Supply frequency", "Zero", "Twice supply frequency", "Slip frequency"], a: "Zero" },
+    { q: "Core losses in a transformer are proportional to?", o: ["Voltage", "Frequency", "Resistance", "Current"], a: "Frequency" },
+    { q: "The torque in a DC motor is proportional to?", o: ["Armature current", "Square of current", "Flux × current", "Voltage"], a: "Flux × current" },
+    { q: "In an induction motor, rotor speed is always?", o: ["Equal to synchronous speed", "Less than synchronous speed", "Greater than synchronous speed", "Zero"], a: "Less than synchronous speed" },
+    { q: "The function of the commutator in DC motor is to?", o: ["Reduce friction", "Reverse current direction", "Increase voltage", "Control speed"], a: "Reverse current direction" },
+    { q: "Which part of transformer is laminated to reduce losses?", o: ["Core", "Windings", "Tank", "Bushings"], a: "Core" },
+    { q: "The power factor of induction motor is?", o: ["Leading", "Lagging", "Unity", "Zero"], a: "Lagging" },
+    { q: "The EMF equation of a DC generator is?", o: ["E = 4.44 f N Φ", "E = V I", "E = (P Φ N Z)/60A", "E = I R"], a: "E = (P Φ N Z)/60A" },
+    { q: "Which machine converts mechanical energy into electrical energy?", o: ["Motor", "Generator", "Transformer", "Rectifier"], a: "Generator" }
+  ],
+  hard: [
+    { q: "In a synchronous generator, frequency depends on?", o: ["Load current", "Excitation", "Speed and poles", "Armature resistance"], a: "Speed and poles" },
+    { q: "The speed regulation of a DC shunt motor is?", o: ["Poor", "Good", "Excellent", "Zero"], a: "Excellent" },
+    { q: "Hysteresis loss in machines can be reduced by using?", o: ["Thick laminations", "Cold-rolled silicon steel", "Cast iron", "Copper"], a: "Cold-rolled silicon steel" },
+    { q: "The maximum efficiency of a transformer occurs when?", o: ["Copper loss = Iron loss", "Copper loss < Iron loss", "Copper loss > Iron loss", "At full load"], a: "Copper loss = Iron loss" },
+    { q: "Armature reaction in DC machines causes?", o: ["Flux weakening", "Voltage increase", "Speed increase", "Current increase"], a: "Flux weakening" },
+    { q: "Which motor can be used for electric traction?", o: ["DC shunt motor", "DC series motor", "AC induction motor", "Stepper motor"], a: "DC series motor" },
+    { q: "Transformer efficiency is maximum at?", o: ["Full load", "Half load", "When iron loss = copper loss", "No load"], a: "When iron loss = copper loss" },
+    { q: "The starting torque of a 3-phase induction motor is proportional to?", o: ["Voltage", "Voltage squared", "Frequency", "Speed"], a: "Voltage squared" },
+    { q: "In synchronous motor, the rotor runs?", o: ["At synchronous speed", "Below synchronous speed", "Above synchronous speed", "Random speed"], a: "At synchronous speed" },
+    { q: "The main cause of noise in transformers is?", o: ["Windings", "Vibration due to magnetostriction", "Fan cooling", "Loose bolts"], a: "Vibration due to magnetostriction" }
+  ]
+};
+
+let stage = "easy";
+let currentQuestions = [];
+let index = 0;
+let score = 0;
+
+const questionElem = document.getElementById("question");
+const optionsElem = document.getElementById("options");
+const nextBtn = document.getElementById("next-btn");
+const quiz = document.getElementById("quiz");
+const result = document.getElementById("result-container");
+const scoreElem = document.getElementById("score");
+const badgeElem = document.getElementById("badge");
+const nextStageBtn = document.getElementById("next-stage-btn");
+const retryBtn = document.getElementById("retry-btn");
+const stageTitle = document.getElementById("stage-title");
+
+function startStage() {
+  currentQuestions = shuffle([...allQuestions[stage]]).slice(0,10);
+  index = 0;
+  score = 0;
+  result.classList.add("hidden");
+  quiz.classList.remove("hidden");
+  nextBtn.classList.add("hidden");
+  loadQuestion();
+}
+
+function loadQuestion() {
+  const q = currentQuestions[index];
+  questionElem.textContent = q.q;
+  optionsElem.innerHTML = "";
+  q.o.forEach(opt => {
+    const btn = document.createElement("button");
+    btn.textContent = opt;
+    btn.classList.add("option");
+    btn.onclick = () => checkAnswer(opt);
+    optionsElem.appendChild(btn);
+  });
+}
+
+function checkAnswer(selected) {
+  const correct = currentQuestions[index].a;
+  const opts = document.querySelectorAll(".option");
+  opts.forEach(o => {
+    o.disabled = true;
+    if (o.textContent === correct) o.style.background = "#16a34a";
+    else if (o.textContent === selected) o.style.background = "#dc2626";
+  });
+  if (selected === correct) score++;
+  nextBtn.classList.remove("hidden");
+}
+
+function nextQuestion() {
+  index++;
+  if (index < currentQuestions.length) {
+    nextBtn.classList.add("hidden");
+    loadQuestion();
+  } else {
+    showResult();
+  }
+}
+
+function showResult() {
+  quiz.classList.add("hidden");
+  result.classList.remove("hidden");
+  scoreElem.textContent = `You scored ${score} / 10`;
+
+  if (score >= 7) {
+    badgeElem.innerHTML = `<span class='badge'>🏅 ${stage.toUpperCase()} Stage Cleared!</span>`;
+    retryBtn.classList.add("hidden");
+    nextStageBtn.classList.remove("hidden");
+    if (stage === "hard") {
+      nextStageBtn.classList.add("hidden");
+      badgeElem.innerHTML = `<span class='golden-badge'>🏆 Golden Badge Earned!</span>`;
+    }
+  } else {
+    badgeElem.innerHTML = `<span class='badge' style='background:red;color:white;'>❌ Score below 7! Retry needed.</span>`;
+    nextStageBtn.classList.add("hidden");
+    retryBtn.classList.remove("hidden");
+  }
+}
+
+function goToNextStage() {
+  if (stage === "easy") stage = "medium";
+  else if (stage === "medium") stage = "hard";
+  stageTitle.textContent = `Stage: ${stage.charAt(0).toUpperCase() + stage.slice(1)}`;
+  startStage();
+}
+
+function retryStage() {
+  startStage();
+}
+
+function shuffle(arr) {
+  return arr.sort(() => Math.random() - 0.5);
+}
+
+startStage();
+</script>
+</body>
+</html>

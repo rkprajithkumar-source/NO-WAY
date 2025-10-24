@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Analog Electronics Quiz</title>
+<style>
+  body {
+    font-family: "Poppins", sans-serif;
+    background: linear-gradient(135deg, #2c003e, #5c007a, #8e24aa);
+    color: #fff;
+    text-align: center;
+    margin: 0;
+    padding: 0;
+  }
+
+  header {
+    background: rgba(0,0,0,0.6);
+    padding: 20px;
+    font-size: 1.8rem;
+    font-weight: 600;
+    box-shadow: 0 4px 10px rgba(0,0,0,0.4);
+  }
+
+  .container {
+    max-width: 750px;
+    margin: 40px auto;
+    background: rgba(255,255,255,0.1);
+    padding: 35px;
+    border-radius: 20px;
+    box-shadow: 0 8px 30px rgba(0,0,0,0.5);
+    backdrop-filter: blur(10px);
+  }
+
+  h2 {
+    color: #ff80ab;
+    text-shadow: 0 0 12px #ff80ab;
+  }
+
+  .question { font-size: 1.1rem; margin: 20px 0; }
+
+  .option {
+    display: block;
+    background: rgba(255,255,255,0.2);
+    color: #fff;
+    border: none;
+    border-radius: 10px;
+    margin: 10px auto;
+    padding: 12px;
+    width: 80%;
+    cursor: pointer;
+    font-weight: 500;
+    transition: 0.3s;
+  }
+
+  .option:hover { background: #ff80ab; color: #000; }
+
+  .hidden { display: none; }
+
+  .btn {
+    background: linear-gradient(90deg, #ff512f, #dd2476);
+    color: white;
+    padding: 12px 25px;
+    border: none;
+    border-radius: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    margin-top: 25px;
+    transition: 0.3s;
+  }
+
+  .btn:hover { transform: scale(1.05); background: #ff80ab; color: #000; }
+
+  .result { font-size: 1.2rem; font-weight: 600; margin-top: 20px; }
+
+  .badge {
+    background: gold;
+    color: black;
+    font-weight: 700;
+    padding: 8px 15px;
+    border-radius: 12px;
+    margin-top: 15px;
+    display: inline-block;
+  }
+
+  .golden-badge {
+    background: linear-gradient(45deg, gold, orange, gold);
+    color: #111;
+    font-size: 1.3rem;
+    padding: 12px 20px;
+    border-radius: 15px;
+    animation: glow 1.2s infinite alternate;
+  }
+
+  @keyframes glow {
+    from { box-shadow: 0 0 10px gold; }
+    to { box-shadow: 0 0 25px orange; }
+  }
+</style>
+</head>
+<body>
+<header>⚡ Analog Electronics Quiz</header>
+
+<div class="container">
+  <h2 id="stage-title">Stage 1: Easy</h2>
+
+  <div id="quiz">
+    <div id="question-container">
+      <div id="question" class="question"></div>
+      <div id="options"></div>
+    </div>
+    <button id="next-btn" class="btn hidden" onclick="nextQuestion()">Next</button>
+  </div>
+
+  <div id="result-container" class="hidden">
+    <h2>🎯 Stage Complete!</h2>
+    <p class="result" id="score"></p>
+    <div id="badge"></div>
+    <button id="next-stage-btn" class="btn" onclick="goToNextStage()">Next Stage →</button>
+    <button id="retry-btn" class="btn hidden" onclick="retryStage()">↻ Retry Stage</button>
+  </div>
+</div>
+
+<script>
+const allQuestions = {
+  easy: [
+    { q: "Which device is used for amplification?", o: ["Diode", "Transistor", "Resistor", "Capacitor"], a: "Transistor" },
+    { q: "The input and output signals of an amplifier are?", o: ["Same phase", "Opposite phase", "Random", "No relation"], a: "Same phase" },
+    { q: "Which component stores charge?", o: ["Resistor", "Inductor", "Capacitor", "Diode"], a: "Capacitor" },
+    { q: "The basic building block of analog electronics is?", o: ["Op-amp", "Flip-flop", "Multiplexer", "Decoder"], a: "Op-amp" },
+    { q: "Which biasing provides thermal stability?", o: ["Fixed bias", "Voltage divider bias", "Base bias", "None"], a: "Voltage divider bias" },
+    { q: "A rectifier converts?", o: ["AC to DC", "DC to AC", "AC to AC", "DC to DC"], a: "AC to DC" },
+    { q: "What is the gain of an amplifier?", o: ["Input/Output", "Output/Input", "Sum of signals", "Product of signals"], a: "Output/Input" },
+    { q: "Which device allows current in one direction?", o: ["Resistor", "Capacitor", "Inductor", "Diode"], a: "Diode" },
+    { q: "A Zener diode is used for?", o: ["Amplification", "Rectification", "Voltage regulation", "Switching"], a: "Voltage regulation" },
+    { q: "The frequency response of an amplifier shows?", o: ["Voltage vs Current", "Gain vs Frequency", "Resistance vs Capacitance", "Power vs Time"], a: "Gain vs Frequency" }
+  ],
+  medium: [
+    { q: "In a transistor, current gain (β) is given by?", o: ["Ic/Ib", "Ib/Ic", "Ie/Ic", "Ic/Ie"], a: "Ic/Ib" },
+    { q: "The input impedance of a common emitter amplifier is?", o: ["High", "Low", "Medium", "Infinite"], a: "Low" },
+    { q: "In a common base amplifier, phase shift between input and output is?", o: ["0°", "90°", "180°", "360°"], a: "0°" },
+    { q: "Which amplifier has unity voltage gain?", o: ["Differential", "Common collector", "Common base", "Class A"], a: "Common collector" },
+    { q: "An ideal op-amp has infinite?", o: ["Gain", "Input resistance", "Bandwidth", "All of these"], a: "All of these" },
+    { q: "A differential amplifier amplifies?", o: ["Sum of inputs", "Difference of inputs", "Single input", "Average input"], a: "Difference of inputs" },
+    { q: "In a diode, reverse saturation current depends on?", o: ["Temperature", "Voltage", "Current", "Resistance"], a: "Temperature" },
+    { q: "Which transistor region acts as an amplifier?", o: ["Cutoff", "Active", "Saturation", "Breakdown"], a: "Active" },
+    { q: "In a full-wave rectifier, efficiency is about?", o: ["40%", "81%", "90%", "100%"], a: "81%" },
+    { q: "What is slew rate of an op-amp?", o: ["Rate of change of output voltage", "Gain", "Noise", "Power factor"], a: "Rate of change of output voltage" }
+  ],
+  hard: [
+    { q: "Miller effect is related to?", o: ["Input capacitance", "Output capacitance", "Voltage gain", "Noise"], a: "Input capacitance" },
+    { q: "Crossover distortion occurs in?", o: ["Class A", "Class B", "Class C", "Class D"], a: "Class B" },
+    { q: "The maximum conversion efficiency of Class A amplifier is?", o: ["25%", "50%", "75%", "90%"], a: "50%" },
+    { q: "Thermal runaway occurs in?", o: ["Transistor", "Capacitor", "Diode", "Op-amp"], a: "Transistor" },
+    { q: "Which op-amp configuration gives high input and low output impedance?", o: ["Inverting", "Non-inverting", "Voltage follower", "Summing"], a: "Voltage follower" },
+    { q: "Which feedback reduces distortion?", o: ["Positive", "Negative", "Both", "None"], a: "Negative" },
+    { q: "The bandwidth of an amplifier increases with?", o: ["Positive feedback", "Negative feedback", "High biasing", "Temperature"], a: "Negative feedback" },
+    { q: "Which transistor configuration has highest current gain?", o: ["Common base", "Common emitter", "Common collector", "None"], a: "Common emitter" },
+    { q: "Op-amp offset voltage is minimized by?", o: ["Biasing", "Coupling capacitor", "Trimming resistor", "Bypass capacitor"], a: "Trimming resistor" },
+    { q: "Thermal stability factor should be?", o: ["Low", "High", "Zero", "Negative"], a: "Low" }
+  ]
+};
+
+let stage = "easy";
+let currentQuestions = [];
+let index = 0;
+let score = 0;
+
+const questionElem = document.getElementById("question");
+const optionsElem = document.getElementById("options");
+const nextBtn = document.getElementById("next-btn");
+const quiz = document.getElementById("quiz");
+const result = document.getElementById("result-container");
+const scoreElem = document.getElementById("score");
+const badgeElem = document.getElementById("badge");
+const nextStageBtn = document.getElementById("next-stage-btn");
+const retryBtn = document.getElementById("retry-btn");
+const stageTitle = document.getElementById("stage-title");
+
+function startStage() {
+  currentQuestions = shuffle([...allQuestions[stage]]).slice(0,10);
+  index = 0;
+  score = 0;
+  result.classList.add("hidden");
+  quiz.classList.remove("hidden");
+  nextBtn.classList.add("hidden");
+  loadQuestion();
+}
+
+function loadQuestion() {
+  const q = currentQuestions[index];
+  questionElem.textContent = q.q;
+  optionsElem.innerHTML = "";
+  q.o.forEach(opt => {
+    const btn = document.createElement("button");
+    btn.textContent = opt;
+    btn.classList.add("option");
+    btn.onclick = () => checkAnswer(opt);
+    optionsElem.appendChild(btn);
+  });
+}
+
+function checkAnswer(selected) {
+  const correct = currentQuestions[index].a;
+  const opts = document.querySelectorAll(".option");
+  opts.forEach(o => {
+    o.disabled = true;
+    if (o.textContent === correct) o.style.background = "#16a34a";
+    else if (o.textContent === selected) o.style.background = "#dc2626";
+  });
+  if (selected === correct) score++;
+  nextBtn.classList.remove("hidden");
+}
+
+function nextQuestion() {
+  index++;
+  if (index < currentQuestions.length) {
+    nextBtn.classList.add("hidden");
+    loadQuestion();
+  } else {
+    showResult();
+  }
+}
+
+function showResult() {
+  quiz.classList.add("hidden");
+  result.classList.remove("hidden");
+  scoreElem.textContent = `You scored ${score} / 10`;
+
+  if (score >= 7) {
+    badgeElem.innerHTML = `<span class='badge'>🏅 ${stage.toUpperCase()} Stage Cleared!</span>`;
+    retryBtn.classList.add("hidden");
+    nextStageBtn.classList.remove("hidden");
+    if (stage === "hard") {
+      nextStageBtn.classList.add("hidden");
+      badgeElem.innerHTML = `<span class='golden-badge'>🏆 Golden Badge Earned!</span>`;
+    }
+  } else {
+    badgeElem.innerHTML = `<span class='badge' style='background:red;color:white;'>❌ Score below 7! Retry needed.</span>`;
+    nextStageBtn.classList.add("hidden");
+    retryBtn.classList.remove("hidden");
+  }
+}
+
+function goToNextStage() {
+  if (stage === "easy") stage = "medium";
+  else if (stage === "medium") stage = "hard";
+  stageTitle.textContent = `Stage: ${stage.charAt(0).toUpperCase() + stage.slice(1)}`;
+  startStage();
+}
+
+function retryStage() {
+  startStage();
+}
+
+function shuffle(arr) {
+  return arr.sort(() => Math.random() - 0.5);
+}
+
+startStage();
+</script>
+</body>
+</html>

@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Functions of Several Variables Quiz</title>
+<style>
+body {
+  font-family: "Poppins", sans-serif;
+  background: linear-gradient(135deg, #0f2027, #203a43, #2c5364);
+  color: #fff;
+  text-align: center;
+  margin: 0;
+}
+header {
+  background: rgba(0,0,0,0.4);
+  padding: 20px;
+  font-size: 1.8rem;
+  font-weight: 600;
+  box-shadow: 0 4px 10px rgba(0,0,0,0.3);
+}
+.container {
+  max-width: 700px;
+  margin: 40px auto;
+  background: rgba(255,255,255,0.1);
+  border-radius: 20px;
+  padding: 30px;
+  box-shadow: 0 8px 25px rgba(0,0,0,0.3);
+}
+h2 { color: #00d4ff; margin-bottom: 20px; }
+.question { font-size: 1.2rem; margin: 20px 0; }
+.options { display: flex; flex-direction: column; gap: 10px; }
+button.option, .start-btn, .next-btn { 
+  background: linear-gradient(135deg, #0072ff, #00c6ff);
+  border: none; border-radius: 12px; padding: 12px; 
+  font-weight: 600; color: #fff; cursor: pointer; transition: 0.3s;
+}
+button.option:hover, .start-btn:hover, .next-btn:hover { transform: scale(1.05); }
+.hidden { display: none; }
+.stage-lock { opacity: 0.5; pointer-events: none; }
+.score { font-size: 1.3rem; margin: 20px 0; }
+.badge { background: gold; color: #111; padding: 8px 12px; border-radius: 10px; font-weight: bold; display: inline-block; margin-top: 15px; }
+</style>
+</head>
+<body>
+
+<header>📐 Functions of Several Variables Quiz</header>
+
+<div class="container">
+  <h2>Choose Your Stage</h2>
+  <div id="stages">
+    <button class="start-btn" onclick="startStage('easy')">🟢 Easy Stage</button>
+    <button id="mediumBtn" class="start-btn stage-lock">🟡 Medium Stage (Locked)</button>
+    <button id="hardBtn" class="start-btn stage-lock">🔴 Hard Stage (Locked)</button>
+  </div>
+
+  <div id="quiz" class="hidden">
+    <h2 id="stage-title"></h2>
+    <div class="question" id="question"></div>
+    <div class="options" id="options"></div>
+    <button class="next-btn hidden" id="nextBtn" onclick="nextQuestion()">Next</button>
+    <div class="score" id="score"></div>
+  </div>
+
+  <div id="badgeContainer" class="hidden">
+    <h2 id="badgeMessage">🎉 Stage Completed!</h2>
+    <div class="badge" id="badge"></div>
+    <button class="start-btn" onclick="location.reload()">Back to Menu</button>
+  </div>
+</div>
+
+<script>
+// Example question sets (replace with semester exam questions)
+const questionBank = {
+  easy: [
+    {q:"f(x,y)=x²+y², ∂f/∂x=?",
+     a:["2x","x²","y²","0"],c:"2x"},
+    {q:"f(x,y)=xy, ∂f/∂y=?",
+     a:["x","y","xy","1"],c:"x"},
+    {q:"f(x,y)=x³y, ∂f/∂x=?",
+     a:["3x²y","3xy²","x³","y"],c:"3x²y"},
+    {q:"f(x,y)=sin(xy), ∂f/∂x=?",
+     a:["y cos(xy)","x cos(xy)","sin(y)","cos(x)"],c:"y cos(xy)"},
+    {q:"f(x,y)=x+y, ∂f/∂y=?",
+     a:["1","x","y","0"],c:"1"},
+    {q:"f(x,y)=e^(x+y), ∂f/∂x=?",
+     a:["e^(x+y)","e^x","e^y","1"],c:"e^(x+y)"},
+    {q:"f(x,y)=ln(xy), ∂f/∂y=?",
+     a:["1/y","1/x","ln(x)","ln(y)"],c:"1/y"},
+    {q:"f(x,y)=x²y², ∂f/∂x=?",
+     a:["2xy²","x²y²","2x²y","y²"],c:"2xy²"},
+    {q:"f(x,y)=x+y, ∂f/∂x=?",
+     a:["1","x","y","0"],c:"1"},
+    {q:"f(x,y)=x²+3y, ∂f/∂y=?",
+     a:["3","2y","0","x²"],c:"3"}
+  ],
+  medium: [
+    {q:"f(x,y,z)=xyz, ∂f/∂x=?",
+     a:["yz","xz","xy","x+y+z"],c:"yz"},
+    {q:"f(x,y)=x²y³, ∂²f/∂x²=?",
+     a:["2y³","6xy²","x²","y³"],c:"2y³"},
+    {q:"f(x,y)=x²y³, ∂²f/∂x∂y=?",
+     a:["6xy²","2y³","x³","y³"],c:"6xy²"},
+    {q:"f(x,y)=sin(xy), ∂²f/∂x∂y=?",
+     a:["cos(xy)-xy sin(xy)","xy cos(xy)","sin(x)","cos(y)"],c:"cos(xy)-xy sin(xy)"},
+    {q:"f(x,y)=e^(x+y), ∂²f/∂x∂y=?",
+     a:["e^(x+y)","0","1","e^x"],c:"e^(x+y)"},
+    {q:"f(x,y)=x²+y², Laplacian Δf=?",
+     a:["4","2","0","x²+y²"],c:"4"},
+    {q:"f(x,y)=x³y, ∂²f/∂x²=?",
+     a:["6xy","3y","3x²","x³"],c:"6xy"},
+    {q:"f(x,y)=x²y², ∂²f/∂y²=?",
+     a:["2x²","2y²","x²y²","4"],c:"2x²"},
+    {q:"f(x,y)=ln(xy), ∂²f/∂x∂y=?",
+     a:["-1/(xy)","1/(xy)","0","1"],c:"1/(xy)"},
+    {q:"f(x,y)=x sin(y), ∂²f/∂x∂y=?",
+     a:["cos(y)","sin(y)","0","x"],c:"cos(y)"}
+  ],
+  hard: [
+    {q:"f(x,y)=x²y³+sin(xy), ∂²f/∂x²=?",
+     a:["2y³ - y² sin(xy)","2y³ + y² sin(xy)","0","x²y²"],c:"2y³ - y² sin(xy)"},
+    {q:"f(x,y,z)=xyz + e^x sin(yz), ∂²f/∂y∂z=?",
+     a:["x - x e^x cos(yz)","x e^x cos(yz)","xyz","e^x"],c:"x - x e^x cos(yz)"},
+    {q:"f(x,y)=ln(xy) + x²y, ∂²f/∂x∂y=?",
+     a:["1/x + 2x","2x+1/y","1/(xy)","0"],c:"2x+1/y"},
+    {q:"f(x,y)=x³y² + sin(x+y), ∂²f/∂y²=?",
+     a:["2x³","x²","sin(x+y)","0"],c:"2x³"},
+    {q:"f(x,y)=x²y + e^(xy), ∂²f/∂x∂y=?",
+     a:["2x+e^(xy)+xy e^(xy)","x²","e^(xy)","0"],c:"2x+e^(xy)+xy e^(xy)"},
+    {q:"f(x,y)=x sin(y) + y cos(x), ∂²f/∂x∂y=?",
+     a:["cos(x)-sin(y)","sin(y)","cos(y)","0"],c:"cos(x)-sin(y)"},
+    {q:"f(x,y,z)=xyz, ∂³f/∂x∂y∂z=?",
+     a:["1","x+y+z","xyz","0"],c:"1"},
+    {q:"f(x,y)=x²y³ + ln(xy), ∂²f/∂y²=?",
+     a:["6x²y","6xy²","2x²","y²"],c:"6x²y"},
+    {q:"f(x,y)=e^(x+y) sin(xy), ∂²f/∂x∂y=?",
+     a:["y cos(xy)+e^(x+y)","sin(xy)","cos(xy)","e^(x+y)"],c:"y cos(xy)+e^(x+y)"},
+    {q:"f(x,y)=x² ln(y) + y² ln(x), ∂²f/∂x∂y=?",
+     a:["1/x + 2y","2x+1/y","0","x+y"],c:"1/x + 2y"}
+  ]
+};
+
+let currentStage = '';
+let currentQuestions = [];
+let currentIndex = 0;
+let score = 0;
+
+function shuffle(arr){ return arr.sort(() => Math.random()-0.5); }
+
+function startStage(stage){
+  currentStage = stage;
+  currentQuestions = shuffle(questionBank[stage]).slice(0,10);
+  currentIndex = 0; score = 0;
+  document.getElementById("stages").classList.add("hidden");
+  document.getElementById("quiz").classList.remove("hidden");
+  document.getElementById("stage-title").textContent = `Stage: ${stage.toUpperCase()}`;
+  showQuestion();
+}
+
+function showQuestion(){
+  const q = currentQuestions[currentIndex];
+  document.getElementById("question").textContent = q.q;
+  const optDiv = document.getElementById("options"); optDiv.innerHTML="";
+  q.a.forEach(opt=>{
+    const btn = document.createElement("button");
+    btn.textContent = opt; btn.className="option";
+    btn.onclick = ()=>checkAnswer(opt);
+    optDiv.appendChild(btn);
+  });
+}
+
+function checkAnswer(selected){
+  const q = currentQuestions[currentIndex];
+  const buttons = document.querySelectorAll(".option");
+  buttons.forEach(btn=>{
+    btn.disabled=true;
+    if(btn.textContent===q.c) btn.style.background="#4CAF50";
+    else if(btn.textContent===selected) btn.style.background="#ff3b3b";
+  });
+  if(selected===q.c) score++;
+  document.getElementById("nextBtn").classList.remove("hidden");
+}
+
+function nextQuestion(){
+  currentIndex++;
+  document.getElementById("nextBtn").classList.add("hidden");
+  if(currentIndex<currentQuestions.length) showQuestion();
+  else endStage();
+}
+
+function endStage(){
+  document.getElementById("quiz").classList.add("hidden");
+  document.getElementById("badgeContainer").classList.remove("hidden");
+
+  if(score<7){
+    document.getElementById("badgeMessage").textContent="❌ Score below 7! Retry this stage";
+    document.getElementById("badge").textContent=`Score: ${score}/10`;
+    document.getElementById("badge").style.background="red";
+    document.getElementById("badgeContainer").querySelector("button").textContent="Retry Stage";
+    document.getElementById("badgeContainer").querySelector("button").onclick = ()=>{
+      document.getElementById("badgeContainer").classList.add("hidden");
+     

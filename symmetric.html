@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Orthogonal Transformation Quiz</title>
+<style>
+  body {
+    font-family: "Poppins", sans-serif;
+    background: linear-gradient(135deg, #1a1a2e, #162447, #1f4068);
+    color: #fff;
+    text-align: center;
+    margin: 0;
+  }
+  header {
+    background: rgba(0,0,0,0.4);
+    padding: 20px;
+    font-size: 1.8rem;
+    font-weight: 600;
+    box-shadow: 0 4px 10px rgba(0,0,0,0.3);
+  }
+  .container {
+    max-width: 700px;
+    margin: 40px auto;
+    background: rgba(255,255,255,0.1);
+    border-radius: 20px;
+    padding: 30px;
+    box-shadow: 0 8px 25px rgba(0,0,0,0.3);
+    backdrop-filter: blur(6px);
+  }
+  h2 { color: #00e0ff; margin-bottom: 20px; }
+  button {
+    padding: 12px 25px;
+    border-radius: 12px;
+    border: none;
+    cursor: pointer;
+    font-weight: 600;
+    margin: 8px 0;
+    transition: all 0.3s ease;
+  }
+  .start-btn { background: linear-gradient(135deg, #ff6a00, #ee0979); color: #fff; }
+  .start-btn:hover { transform: scale(1.05); }
+  .option { background: linear-gradient(135deg, #0072ff, #00c6ff); color: #fff; display: block; width: 100%; }
+  .option:hover { transform: scale(1.03); }
+  .hidden { display: none; }
+  .stage-lock { opacity: 0.5; pointer-events: none; }
+  .score { font-size: 1.3rem; margin: 20px 0; }
+  .badge { background: gold; color: #111; padding: 8px 15px; border-radius: 12px; font-weight: bold; display: inline-block; }
+</style>
+</head>
+<body>
+
+<header>🟢 Orthogonal Transformation of a Real Symmetric Matrix Quiz</header>
+
+<div class="container">
+  <h2>Select Stage</h2>
+  <div id="stages">
+    <button class="start-btn" onclick="startStage('easy')">🟢 Easy Stage</button>
+    <button id="mediumBtn" class="start-btn stage-lock">🟡 Medium Stage (Locked)</button>
+    <button id="hardBtn" class="start-btn stage-lock">🔴 Hard Stage (Locked)</button>
+  </div>
+
+  <div id="quiz" class="hidden">
+    <h2 id="stage-title"></h2>
+    <div id="question" style="margin: 20px 0; font-size:1.2rem;"></div>
+    <div id="options"></div>
+    <button id="nextBtn" class="start-btn hidden" onclick="nextQuestion()">Next</button>
+    <div class="score" id="score"></div>
+  </div>
+
+  <div id="badgeContainer" class="hidden">
+    <h2>🎉 Stage Completed!</h2>
+    <div class="badge" id="badge"></div>
+    <button class="start-btn" onclick="location.reload()">Back to Menu</button>
+  </div>
+</div>
+
+<script>
+const questionBank = {
+  easy: [
+    {q:"A real symmetric matrix has eigenvalues that are?", a:["Real","Complex","Imaginary","None"], c:"Real"},
+    {q:"Orthogonal matrix Q satisfies?", a:["Q^T Q = I","Q^2 = I","Q^-1 = 0","det(Q)=0"], c:"Q^T Q = I"},
+    {q:"Eigenvectors of distinct eigenvalues are?", a:["Orthogonal","Parallel","Dependent","Random"], c:"Orthogonal"},
+    {q:"If A is symmetric, A^T equals?", a:["A","-A","I","0"], c:"A"},
+    {q:"Determinant of orthogonal matrix?", a:["±1","0","1/2","2"], c:"±1"},
+    {q:"Trace of a diagonal matrix is?", a:["Sum of diagonal","Product of diagonal","Zero","One"], c:"Sum of diagonal"},
+    {q:"Orthogonal similarity preserves?", a:["Eigenvalues","Trace","Determinant","All"], c:"All"},
+    {q:"A^T = A implies?", a:["Symmetric","Skew-symmetric","Diagonal","Identity"], c:"Symmetric"},
+    {q:"Eigenvectors of symmetric matrix can be chosen?", a:["Orthonormal","Zero","Parallel","None"], c:"Orthonormal"},
+    {q:"If Q is orthogonal, then Q^-1 = ?", a:["Q^T","-Q","I","0"], c:"Q^T"}
+  ],
+  medium: [
+    {q:"Orthogonal transformation preserves?", a:["Length of vectors","Angle","Both","None"], c:"Both"},
+    {q:"Diagonalization of symmetric matrix uses?", a:["Orthogonal matrices","Identity matrices","Triangular matrices","None"], c:"Orthogonal matrices"},
+    {q:"If λ is eigenvalue of A, then eigenvalue of Q^T A Q?", a:["λ","λ^2","0","1"], c:"λ"},
+    {q:"Symmetric matrix can always be?", a:["Diagonalized","Zeroed","Inverted","Skewed"], c:"Diagonalized"},
+    {q:"Eigenvectors of same eigenvalue can be?", a:["Orthonormalized","Ignored","Dependent","Random"], c:"Orthonormalized"},
+    {q:"Q^-1 = ?", a:["Q^T","Q","I","0"], c:"Q^T"},
+    {q:"Orthogonal transformation matrix property?", a:["Preserves inner product","Changes norm","Flips sign","None"], c:"Preserves inner product"},
+    {q:"If A is 3x3 symmetric, number of independent eigenvectors?", a:["3","2","1","0"], c:"3"},
+    {q:"Eigenvectors corresponding to distinct eigenvalues are?", a:["Orthogonal","Parallel","Dependent","Random"], c:"Orthogonal"},
+    {q:"Orthogonal diagonalization gives?", a:["Diagonal matrix","Zero matrix","Identity matrix","Skew matrix"], c:"Diagonal matrix"}
+  ],
+  hard: [
+    {q:"If A symmetric, then there exists Q orthogonal s.t.?", a:["Q^T A Q = D","A^2=I","Q^-1=0","Trace(A)=0"], c:"Q^T A Q = D"},
+    {q:"Orthogonal similarity preserves?", a:["Eigenvalues","Eigenvectors","Norm","None"], c:"Eigenvalues"},
+    {q:"Matrix A=[[2,1],[1,2]] orthogonally diagonalizable?", a:["Yes","No","Sometimes","Cannot say"], c:"Yes"},
+    {q:"If Q is orthogonal, then det(Q)?", a:["±1","0","1/2","2"], c:"±1"},
+    {q:"Orthogonal transformation of symmetric matrix preserves?", a:["Symmetry","Skew-symmetry","Zeros","Determinant only"], c:"Symmetry"},
+    {q:"Eigenvectors of repeated eigenvalues can be chosen?", a:["Orthonormal","Random","Zero","Dependent"], c:"Orthonormal"},
+    {q:"Orthogonal matrix preserves?", a:["Dot product","Cross product","Trace","Rank"], c:"Dot product"},
+    {q:"If A is symmetric, its eigenvalues?", a:["Real","Imaginary","Complex","None"], c:"Real"},
+    {q:"Diagonalization formula A = Q D Q^T, Q is?", a:["Orthogonal","Identity","Diagonal","Triangular"], c:"Orthogonal"},
+    {q:"Symmetric matrix with repeated eigenvalues can?", a:["Be diagonalized","Cannot diagonalize","Be skewed","None"], c:"Be diagonalized"}
+  ]
+};
+
+let currentStage = '';
+let currentQuestions = [];
+let currentIndex = 0;
+let score = 0;
+
+function shuffle(arr){ return arr.sort(()=> Math.random()-0.5); }
+
+function startStage(stage){
+  currentStage = stage;
+  currentQuestions = shuffle(questionBank[stage]).slice(0,10);
+  currentIndex = 0;
+  score = 0;
+  document.getElementById("stages").classList.add("hidden");
+  document.getElementById("quiz").classList.remove("hidden");
+  document.getElementById("stage-title").textContent = `Stage: ${stage.toUpperCase()}`;
+  showQuestion();
+}
+
+function showQuestion(){
+  const q = currentQuestions[currentIndex];
+  const optDiv = document.getElementById("options");
+  optDiv.innerHTML = '';
+  document.getElementById("question").textContent = q.q;
+  q.a.forEach(opt=>{
+    const btn = document.createElement("button");
+    btn.textContent = opt;
+    btn.className = 'option';
+    btn.onclick = ()=>checkAnswer(opt);
+    optDiv.appendChild(btn);
+  });
+}
+
+function checkAnswer(selected){
+  const q = currentQuestions[currentIndex];
+  const buttons = document.querySelectorAll(".option");
+  buttons.forEach(btn=>{
+    btn.disabled=true;
+    if(btn.textContent===q.c) btn.style.background="#4CAF50";
+    else if(btn.textContent===selected) btn.style.background="#ff3b3b";
+  });
+  if(selected===q.c) score++;
+  document.getElementById("nextBtn").classList.remove("hidden");
+}
+
+function nextQuestion(){
+  currentIndex++;
+  document.getElementById("nextBtn").classList.add("hidden");
+  if(currentIndex<currentQuestions.length) showQuestion();
+  else endStage();
+}
+
+function endStage(){
+  document.getElementById("quiz").classList.add("hidden");
+  document.getElementById("badgeContainer").classList.remove("hidden");
+
+  if(score<7){
+    document.getElementById("badge").textContent=`You scored ${score}/10. Retry ${currentStage} stage! 🔄`;
+  }else{
+    document.getElementById("badge").textContent=`Stage Cleared! Score: ${score}/10 🏅`;
+    if(currentStage==='easy') document.getElementById("mediumBtn").classList.remove("stage-lock");
+    if(currentStage==='medium') document.getElementById("hardBtn").classList.remove("stage-lock");
+    if(currentStage==='hard') document.getElementById("badge").textContent="🎖️ Congratulations! Golden Badge Earned! 🏅";
+    localStorage.setItem(`stage_${currentStage}`,score);
+  }
+}
+
+window.onload = ()=>{
+  if(localStorage.getItem("stage_easy")>=7) document.getElementById("mediumBtn").classList.remove("stage-lock");
+  if(localStorage.getItem("stage_medium")>=7) document.getElementById("hardBtn").classList.remove("stage-lock");
+};
+</script>
+</body>
+</html>

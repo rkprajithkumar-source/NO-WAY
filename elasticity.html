@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Physics - Elasticity Quiz</title>
+<style>
+  body {
+    font-family: "Poppins", sans-serif;
+    background: linear-gradient(135deg, #00c6ff, #0072ff);
+    color: #fff;
+    text-align: center;
+    margin: 0;
+    padding: 0;
+  }
+
+  header {
+    background: rgba(0,0,0,0.5);
+    padding: 20px;
+    font-size: 1.8rem;
+    font-weight: 600;
+    box-shadow: 0 4px 10px rgba(0,0,0,0.3);
+  }
+
+  .container {
+    max-width: 700px;
+    margin: 40px auto;
+    background: rgba(255,255,255,0.15);
+    border-radius: 20px;
+    padding: 30px;
+    box-shadow: 0 8px 25px rgba(0,0,0,0.3);
+    backdrop-filter: blur(6px);
+  }
+
+  .stage-btn {
+    background: linear-gradient(135deg, #ff6a00, #ee0979);
+    border: none;
+    border-radius: 12px;
+    padding: 12px 25px;
+    font-weight: 600;
+    color: white;
+    cursor: pointer;
+    margin: 10px;
+    transition: transform 0.3s ease;
+  }
+
+  .stage-btn:hover { transform: scale(1.1); }
+
+  .stage-lock {
+    opacity: 0.5;
+    pointer-events: none;
+  }
+
+  .question {
+    font-size: 1.2rem;
+    margin: 20px 0;
+  }
+
+  .options { display: flex; flex-direction: column; gap: 10px; }
+
+  button.option {
+    background: linear-gradient(135deg, #0072ff, #00c6ff);
+    border: none;
+    border-radius: 12px;
+    padding: 12px;
+    color: white;
+    cursor: pointer;
+    font-weight: 600;
+    transition: transform 0.3s ease;
+  }
+
+  button.option:hover { transform: scale(1.05); }
+
+  .hidden { display: none; }
+
+  .next-btn {
+    background: linear-gradient(135deg, #16a085, #27ae60);
+    border: none;
+    color: white;
+    padding: 10px 20px;
+    border-radius: 10px;
+    font-weight: 600;
+    cursor: pointer;
+    margin-top: 20px;
+  }
+
+  .result {
+    font-size: 1.3rem;
+    margin-top: 20px;
+  }
+
+  .badge {
+    background: gold;
+    color: #111;
+    padding: 8px 15px;
+    border-radius: 12px;
+    font-weight: bold;
+    display: inline-block;
+    margin-top: 20px;
+  }
+
+  @keyframes shake {
+    0%, 100% { transform: translateX(0); }
+    20%, 60% { transform: translateX(-10px); }
+    40%, 80% { transform: translateX(10px); }
+  }
+
+  .retry-anim { animation: shake 0.6s ease; }
+</style>
+</head>
+<body>
+
+<header>🧪 Physics - Elasticity Quiz</header>
+
+<div class="container">
+  <h2>Select Your Stage</h2>
+  <div id="stageMenu">
+    <button class="stage-btn" onclick="startStage('easy')">🟢 Easy Stage</button>
+    <button id="mediumBtn" class="stage-btn stage-lock">🟡 Medium Stage (Locked)</button>
+    <button id="hardBtn" class="stage-btn stage-lock">🔴 Hard Stage (Locked)</button>
+  </div>
+
+  <div id="quiz" class="hidden">
+    <h2 id="stageTitle"></h2>
+    <div class="question" id="question"></div>
+    <div class="options" id="options"></div>
+    <button id="nextBtn" class="next-btn hidden" onclick="nextQuestion()">Next</button>
+  </div>
+
+  <div id="resultContainer" class="hidden">
+    <h2 id="resultTitle"></h2>
+    <p id="resultText" class="result"></p>
+    <div id="badge"></div>
+    <button class="stage-btn" onclick="location.reload()">🔄 Back to Menu</button>
+  </div>
+</div>
+
+<script>
+const questionBank = {
+  easy: [
+    {q:"What is elasticity?",a:["Property to regain shape","Property to deform permanently","Inertia","Viscosity"],c:"Property to regain shape"},
+    {q:"SI unit of Young’s modulus?",a:["N/m²","N/m","J","Pa"],c:"Pa"},
+    {q:"Stress is defined as?",a:["Force/Area","Area/Force","Force×Area","None"],c:"Force/Area"},
+    {q:"Strain has?",a:["No unit","N/m²","N/m","J"],c:"No unit"},
+    {q:"Hooke’s Law states?",a:["Stress ∝ Strain","Stress = Strain","Stress + Strain","None"],c:"Stress ∝ Strain"},
+    {q:"A perfectly elastic body?",a:["Regains original shape","Never regains shape","Melts","Breaks"],c:"Regains original shape"},
+    {q:"Poisson’s ratio is?",a:["Lateral strain/Longitudinal strain","Stress/Strain","Force/Area","None"],c:"Lateral strain/Longitudinal strain"},
+    {q:"If stress increases beyond limit, body?",a:["Breaks","Elongates infinitely","Remains same","Contracts"],c:"Breaks"},
+    {q:"Unit of bulk modulus?",a:["Pa","N","m/s","J"],c:"Pa"},
+    {q:"Elastic limit means?",a:["Max stress before permanent deformation","No stress","Breaking stress","None"],c:"Max stress before permanent deformation"}
+  ],
+  medium: [
+    {q:"The slope of stress-strain curve in elastic region gives?",a:["Young’s modulus","Poisson’s ratio","Shear modulus","Bulk modulus"],c:"Young’s modulus"},
+    {q:"For a wire, strain is proportional to?",a:["Elongation","Load","Original length","None"],c:"Elongation"},
+    {q:"The energy stored per unit volume?",a:["Strain energy","Potential energy","Kinetic energy","Elastic energy"],c:"Strain energy"},
+    {q:"Modulus of rigidity relates to?",a:["Shear stress/Shear strain","Stress/Strain","Pressure/Strain","None"],c:"Shear stress/Shear strain"},
+    {q:"A ductile material shows?",a:["Large plastic region","No plastic region","No elongation","Brittleness"],c:"Large plastic region"},
+    {q:"Breaking stress depends on?",a:["Material","Length","Area","Temperature"],c:"Material"},
+    {q:"Which material has high modulus of elasticity?",a:["Steel","Rubber","Copper","Aluminium"],c:"Steel"},
+    {q:"Ratio of stress to strain?",a:["Modulus of elasticity","Poisson ratio","Toughness","Hardness"],c:"Modulus of elasticity"},
+    {q:"If wire length doubles, strain?",a:["Doubles","Halves","No change","Becomes zero"],c:"Doubles"},
+    {q:"Hooke’s law valid till?",a:["Elastic limit","Plastic limit","Breaking point","No limit"],c:"Elastic limit"}
+  ],
+  hard: [
+    {q:"Bulk modulus measures?",a:["Volume elasticity","Linear elasticity","Shear deformation","None"],c:"Volume elasticity"},
+    {q:"If Poisson’s ratio = 0.5, material is?",a:["Perfectly incompressible","Highly compressible","Plastic","None"],c:"Perfectly incompressible"},
+    {q:"Modulus of rigidity for an ideal fluid?",a:["Zero","Infinity","1","100"],c:"Zero"},
+    {q:"The stress at breaking point called?",a:["Ultimate stress","Elastic stress","Proportional limit","None"],c:"Ultimate stress"},
+    {q:"Shear modulus symbol?",a:["G","E","K","λ"],c:"G"},
+    {q:"For small strain, Hooke’s law?",a:["Holds good","Fails","Becomes nonlinear","None"],c:"Holds good"},
+    {q:"Strain energy U = ?",a:["½ Stress × Strain","Stress × Strain","Strain/Stress","None"],c:"½ Stress × Strain"},
+    {q:"Rubber has?",a:["High elasticity but low modulus","Low elasticity","High modulus","Brittle property"],c:"High elasticity but low modulus"},
+    {q:"Material under equal pressure from all sides shows?",a:["Volumetric strain","Linear strain","Shear strain","No strain"],c:"Volumetric strain"},
+    {q:"If elastic limit is exceeded?",a:["Permanent deformation","Elastic recovery","No change","Breaks immediately"],c:"Permanent deformation"}
+  ]
+};
+
+let currentStage = "";
+let questions = [];
+let currentIndex = 0;
+let score = 0;
+
+function shuffle(arr){return arr.sort(()=>Math.random()-0.5);}
+
+function startStage(stage){
+  currentStage = stage;
+  questions = shuffle(questionBank[stage]).slice(0,10);
+  currentIndex=0; score=0;
+  document.getElementById("stageMenu").classList.add("hidden");
+  document.getElementById("quiz").classList.remove("hidden");
+  document.getElementById("stageTitle").textContent = stage.toUpperCase()+" Stage";
+  showQuestion();
+}
+
+function showQuestion(){
+  const q = questions[currentIndex];
+  document.getElementById("question").textContent=q.q;
+  const optDiv=document.getElementById("options");
+  optDiv.innerHTML="";
+  q.a.forEach(opt=>{
+    const btn=document.createElement("button");
+    btn.textContent=opt;
+    btn.className="option";
+    btn.onclick=()=>checkAnswer(opt);
+    optDiv.appendChild(btn);
+  });
+}
+
+function checkAnswer(selected){
+  const q = questions[currentIndex];
+  const opts=document.querySelectorAll(".option");
+  opts.forEach(o=>{
+    o.disabled=true;
+    if(o.textContent===q.c)o.style.background="#27ae60";
+    else if(o.textContent===selected)o.style.background="#e74c3c";
+  });
+  if(selected===q.c)score++;
+  document.getElementById("nextBtn").classList.remove("hidden");
+}
+
+function nextQuestion(){
+  currentIndex++;
+  document.getElementById("nextBtn").classList.add("hidden");
+  if(currentIndex<questions.length)showQuestion();
+  else endStage();
+}
+
+function endStage(){
+  document.getElementById("quiz").classList.add("hidden");
+  const res=document.getElementById("resultContainer");
+  res.classList.remove("hidden");
+  const title=document.getElementById("resultTitle");
+  const text=document.getElementById("resultText");
+  if(score>=7){
+    title.textContent="🎉 Stage Cleared!";
+    text.textContent=`You scored ${score}/10.`;
+    if(currentStage==="easy")document.getElementById("mediumBtn").classList.remove("stage-lock");
+    if(currentStage==="medium")document.getElementById("hardBtn").classList.remove("stage-lock");
+    if(currentStage==="hard"){
+      document.getElementById("badge").innerHTML="<div class='badge'>🏆 Golden Badge Earned!</div>";
+    }
+    localStorage.setItem(`elasticity_${currentStage}`,"passed");
+  } else {
+    title.textContent="😢 Try Again!";
+    text.textContent=`You scored ${score}/10. You need 7 to pass.`;
+    res.classList.add("retry-anim");
+  }
+}
+
+window.onload=()=>{
+  if(localStorage.getItem("elasticity_easy")==="passed")document.getElementById("mediumBtn").classList.remove("stage-lock");
+  if(localStorage.getItem("elasticity_medium")==="passed")document.getElementById("hardBtn").classList.remove("stage-lock");
+};
+</script>
+
+</body>
+</html>

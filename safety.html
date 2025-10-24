@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Wiring, Grounding & Safety Quiz</title>
+<style>
+  body {
+    font-family: "Poppins", sans-serif;
+    background: linear-gradient(135deg, #141e30, #243b55);
+    color: #fff;
+    text-align: center;
+    margin: 0;
+    padding: 0;
+  }
+
+  header {
+    background: rgba(0,0,0,0.6);
+    padding: 20px;
+    font-size: 1.8rem;
+    font-weight: 600;
+    box-shadow: 0 4px 10px rgba(0,0,0,0.4);
+  }
+
+  .container {
+    max-width: 750px;
+    margin: 40px auto;
+    background: rgba(255,255,255,0.08);
+    padding: 35px;
+    border-radius: 20px;
+    box-shadow: 0 4px 25px rgba(0,0,0,0.5);
+    backdrop-filter: blur(10px);
+  }
+
+  h2 {
+    color: #00e6ac;
+    text-shadow: 0 0 10px #00e6ac;
+  }
+
+  .question { font-size: 1.1rem; margin: 20px 0; }
+
+  .option {
+    display: block;
+    background: rgba(255,255,255,0.2);
+    color: #fff;
+    border: none;
+    border-radius: 10px;
+    margin: 10px auto;
+    padding: 12px;
+    width: 80%;
+    cursor: pointer;
+    font-weight: 500;
+    transition: 0.3s;
+  }
+
+  .option:hover { background: #00e6ac; color: #000; }
+
+  .hidden { display: none; }
+
+  .btn {
+    background: linear-gradient(90deg, #ff512f, #dd2476);
+    color: white;
+    padding: 12px 25px;
+    border: none;
+    border-radius: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    margin-top: 25px;
+    transition: 0.3s;
+  }
+
+  .btn:hover { transform: scale(1.05); background: #00e6ac; color: #000; }
+
+  .result { font-size: 1.2rem; font-weight: 600; margin-top: 20px; }
+
+  .badge {
+    background: gold;
+    color: black;
+    font-weight: 700;
+    padding: 8px 15px;
+    border-radius: 12px;
+    margin-top: 15px;
+    display: inline-block;
+  }
+
+  .golden-badge {
+    background: linear-gradient(45deg, gold, orange, gold);
+    color: #111;
+    font-size: 1.3rem;
+    padding: 12px 20px;
+    border-radius: 15px;
+    animation: glow 1.2s infinite alternate;
+  }
+
+  @keyframes glow {
+    from { box-shadow: 0 0 10px gold; }
+    to { box-shadow: 0 0 25px orange; }
+  }
+</style>
+</head>
+<body>
+<header>⚡ Wiring, Grounding & Safety Quiz</header>
+
+<div class="container">
+  <h2 id="stage-title">Stage 1: Easy</h2>
+
+  <div id="quiz">
+    <div id="question-container">
+      <div id="question" class="question"></div>
+      <div id="options"></div>
+    </div>
+    <button id="next-btn" class="btn hidden" onclick="nextQuestion()">Next</button>
+  </div>
+
+  <div id="result-container" class="hidden">
+    <h2>🎯 Stage Complete!</h2>
+    <p class="result" id="score"></p>
+    <div id="badge"></div>
+    <button id="next-stage-btn" class="btn" onclick="goToNextStage()">Next Stage →</button>
+    <button id="retry-btn" class="btn hidden" onclick="retryStage()">↻ Retry Stage</button>
+  </div>
+</div>
+
+<script>
+const allQuestions = {
+  easy: [
+    { q: "What is the color code for earth wire?", o: ["Red", "Green/Yellow", "Black", "Blue"], a: "Green/Yellow" },
+    { q: "Which device protects against overcurrent?", o: ["Fuse", "Socket", "Switch", "Bulb"], a: "Fuse" },
+    { q: "Earthing provides a path for?", o: ["Leakage current", "Supply current", "Neutral current", "Signal current"], a: "Leakage current" },
+    { q: "Which metal is commonly used for electrical wiring?", o: ["Iron", "Copper", "Silver", "Aluminum"], a: "Copper" },
+    { q: "The main purpose of grounding is?", o: ["Energy saving", "Safety", "Voltage increase", "Power factor improvement"], a: "Safety" },
+    { q: "What happens if live and neutral wires are interchanged?", o: ["Nothing", "Short circuit", "Overvoltage", "Voltage drop"], a: "Short circuit" },
+    { q: "Which color is used for live wire?", o: ["Red", "Green", "Black", "White"], a: "Red" },
+    { q: "A three-pin plug consists of live, neutral, and?", o: ["Return", "Ground", "Switch", "Load"], a: "Ground" },
+    { q: "Which device detects leakage current?", o: ["RCCB", "MCB", "Switch", "Fuse"], a: "RCCB" },
+    { q: "Grounding resistance should be?", o: ["High", "Low", "Medium", "Infinite"], a: "Low" }
+  ],
+  medium: [
+    { q: "The neutral wire is usually at?", o: ["Phase voltage", "Ground potential", "High potential", "Alternating potential"], a: "Ground potential" },
+    { q: "A fuse operates on the principle of?", o: ["Magnetism", "Electrostatics", "Heating effect of current", "Capacitance"], a: "Heating effect of current" },
+    { q: "Double earthing is required for?", o: ["Lighting circuits", "Heavy machinery", "Domestic wiring", "Fan circuits"], a: "Heavy machinery" },
+    { q: "Which wire carries current under normal conditions?", o: ["Earth wire", "Neutral wire", "Live wire", "Both Neutral and Earth"], a: "Live wire" },
+    { q: "What does MCB stand for?", o: ["Main Control Box", "Miniature Circuit Breaker", "Main Current Breaker", "Motor Control Breaker"], a: "Miniature Circuit Breaker" },
+    { q: "What is the main function of a circuit breaker?", o: ["Increase current", "Open circuit automatically under fault", "Reduce voltage", "Measure current"], a: "Open circuit automatically under fault" },
+    { q: "Which type of earthing is used in substations?", o: ["Rod earthing", "Plate earthing", "Pipe earthing", "All of the above"], a: "All of the above" },
+    { q: "Which of the following reduces electrical shock?", o: ["High resistance", "Proper insulation", "Increased load", "Short circuit"], a: "Proper insulation" },
+    { q: "The resistance of the earth wire depends on?", o: ["Material & moisture", "Current", "Voltage", "Temperature only"], a: "Material & moisture" },
+    { q: "In three-phase system, neutral is connected to?", o: ["Earth", "Live", "Load", "Switch"], a: "Earth" }
+  ],
+  hard: [
+    { q: "Which material is preferred for earthing electrode?", o: ["Copper", "Plastic", "Wood", "Fiber"], a: "Copper" },
+    { q: "Ground Fault Circuit Interrupter (GFCI) is used to?", o: ["Limit voltage", "Prevent shock", "Increase power", "Measure current"], a: "Prevent shock" },
+    { q: "For safety, resistance of earthing system should be less than?", o: ["10 ohms", "5 ohms", "1 ohm", "50 ohms"], a: "5 ohms" },
+    { q: "The earthing system in industries helps in?", o: ["Voltage boosting", "Fault current dissipation", "Power saving", "Reducing harmonics"], a: "Fault current dissipation" },
+    { q: "Equipotential bonding connects?", o: ["Conductive parts to same potential", "Live and neutral", "Ground and insulation", "Switches together"], a: "Conductive parts to same potential" },
+    { q: "Lightning arrestors are used to?", o: ["Protect circuits from overvoltage", "Ground leakage", "Disconnect power", "Reduce harmonics"], a: "Protect circuits from overvoltage" },
+    { q: "Earth leakage occurs when?", o: ["Current flows to ground", "Voltage is high", "Fuse melts", "Circuit is off"], a: "Current flows to ground" },
+    { q: "Protective earthing prevents?", o: ["Overvoltage", "Electric shock", "Overheating", "Corrosion"], a: "Electric shock" },
+    { q: "Neutral grounding in generators prevents?", o: ["Voltage unbalance", "Power loss", "Speed variation", "Load reduction"], a: "Voltage unbalance" },
+    { q: "The earth pit should be filled with?", o: ["Sand", "Salt and charcoal", "Clay", "Cement"], a: "Salt and charcoal" }
+  ]
+};
+
+let stage = "easy";
+let currentQuestions = [];
+let index = 0;
+let score = 0;
+
+const questionElem = document.getElementById("question");
+const optionsElem = document.getElementById("options");
+const nextBtn = document.getElementById("next-btn");
+const quiz = document.getElementById("quiz");
+const result = document.getElementById("result-container");
+const scoreElem = document.getElementById("score");
+const badgeElem = document.getElementById("badge");
+const nextStageBtn = document.getElementById("next-stage-btn");
+const retryBtn = document.getElementById("retry-btn");
+const stageTitle = document.getElementById("stage-title");
+
+function startStage() {
+  currentQuestions = shuffle([...allQuestions[stage]]).slice(0,10);
+  index = 0;
+  score = 0;
+  result.classList.add("hidden");
+  quiz.classList.remove("hidden");
+  nextBtn.classList.add("hidden");
+  loadQuestion();
+}
+
+function loadQuestion() {
+  const q = currentQuestions[index];
+  questionElem.textContent = q.q;
+  optionsElem.innerHTML = "";
+  q.o.forEach(opt => {
+    const btn = document.createElement("button");
+    btn.textContent = opt;
+    btn.classList.add("option");
+    btn.onclick = () => checkAnswer(opt);
+    optionsElem.appendChild(btn);
+  });
+}
+
+function checkAnswer(selected) {
+  const correct = currentQuestions[index].a;
+  const opts = document.querySelectorAll(".option");
+  opts.forEach(o => {
+    o.disabled = true;
+    if (o.textContent === correct) o.style.background = "#16a34a";
+    else if (o.textContent === selected) o.style.background = "#dc2626";
+  });
+  if (selected === correct) score++;
+  nextBtn.classList.remove("hidden");
+}
+
+function nextQuestion() {
+  index++;
+  if (index < currentQuestions.length) {
+    nextBtn.classList.add("hidden");
+    loadQuestion();
+  } else {
+    showResult();
+  }
+}
+
+function showResult() {
+  quiz.classList.add("hidden");
+  result.classList.remove("hidden");
+  scoreElem.textContent = `You scored ${score} / 10`;
+
+  if (score >= 7) {
+    badgeElem.innerHTML = `<span class='badge'>🏅 ${stage.toUpperCase()} Stage Cleared!</span>`;
+    retryBtn.classList.add("hidden");
+    nextStageBtn.classList.remove("hidden");
+    if (stage === "hard") {
+      nextStageBtn.classList.add("hidden");
+      badgeElem.innerHTML = `<span class='golden-badge'>🏆 Golden Badge Earned!</span>`;
+    }
+  } else {
+    badgeElem.innerHTML = `<span class='badge' style='background:red;color:white;'>❌ Score below 7! Retry needed.</span>`;
+    nextStageBtn.classList.add("hidden");
+    retryBtn.classList.remove("hidden");
+  }
+}
+
+function goToNextStage() {
+  if (stage === "easy") stage = "medium";
+  else if (stage === "medium") stage = "hard";
+  stageTitle.textContent = `Stage: ${stage.charAt(0).toUpperCase() + stage.slice(1)}`;
+  startStage();
+}
+
+function retryStage() {
+  startStage();
+}
+
+function shuffle(arr) {
+  return arr.sort(() => Math.random() - 0.5);
+}
+
+startStage();
+</script>
+</body>
+</html>

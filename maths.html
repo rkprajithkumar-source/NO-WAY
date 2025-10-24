@@ -1,0 +1,114 @@
+!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Mathematics</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: "Poppins", sans-serif;
+      background: linear-gradient(135deg, #001f3f, #003366, #0066cc);
+      color: #fff;
+    }
+
+    header {
+      background: rgba(0,0,0,0.4);
+      padding: 20px 30px;
+      text-align: center;
+      font-size: 1.8rem;
+      font-weight: 600;
+      letter-spacing: 1px;
+      box-shadow: 0 4px 15px rgba(0,0,0,0.3);
+      backdrop-filter: blur(8px);
+    }
+
+    .container {
+      max-width: 850px;
+      margin: 60px auto;
+      background: rgba(255,255,255,0.1);
+      padding: 40px;
+      border-radius: 20px;
+      box-shadow: 0 8px 25px rgba(0,0,0,0.4);
+      text-align: center;
+      backdrop-filter: blur(6px);
+    }
+
+    h2 {
+      font-size: 2rem;
+      color: #00d4ff;
+      text-shadow: 1px 1px 3px #000;
+      margin-bottom: 30px;
+    }
+
+    .topics-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 25px;
+      justify-content: center;
+    }
+
+    .topic-btn {
+      background: linear-gradient(135deg, #0072ff, #00c6ff);
+      border: none;
+      color: white;
+      padding: 18px 15px;
+      border-radius: 15px;
+      font-weight: 600;
+      font-size: 1rem;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+    }
+
+    .topic-btn:hover {
+      background: linear-gradient(135deg, #00b4db, #0083b0);
+      transform: translateY(-5px) scale(1.03);
+      box-shadow: 0 6px 20px rgba(0,0,0,0.3);
+    }
+
+    .back-btn {
+      margin-top: 50px;
+      background: linear-gradient(135deg, #ff6a00, #ee0979);
+      border: none;
+      padding: 14px 30px;
+      border-radius: 15px;
+      color: white;
+      font-weight: 600;
+      font-size: 1rem;
+      cursor: pointer;
+      transition: background 0.3s ease;
+      box-shadow: 0 5px 20px rgba(0,0,0,0.3);
+    }
+
+    .back-btn:hover {
+      background: linear-gradient(135deg, #ff8c42, #ff4e50);
+      transform: scale(1.05);
+    }
+  </style>
+</head>
+<body>
+  <header>⚙️ Mathematics</header>
+
+  <div class="container">
+    <h2>Select a Topic</h2>
+    <div class="topics-grid">
+      <button class="topic-btn" onclick="goToTopic('matrix.html')">1️⃣ matrix eigenvalue problem</button>
+      <button class="topic-btn" onclick="goToTopic('symmetric.html')">2️⃣ orthogonal transformation of a real symmetric matrix</button>
+      <button class="topic-btn" onclick="goToTopic('calculus.html')">3️⃣ differential calculus</button>
+      <button class="topic-btn" onclick="goToTopic('variables.html')">4️⃣ functions of several variables</button>
+      <button class="topic-btn" onclick="goToTopic('integrals.html')">5️⃣ multiple integrals</button>
+    </div>
+
+    <button class="back-btn" onclick="window.location.href='test.html'">← Back to Subjects</button>
+  </div>
+
+  <script>
+     function goToTopic(page) {
+    window.location.href = page;
+      window.location.href = page;
+  }
+  </script>
+</body>
+</html>

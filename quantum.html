@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Quantum Physics Quiz</title>
+  <style>
+    body {
+      font-family: "Poppins", sans-serif;
+      background: radial-gradient(circle at top left, #000428, #004e92);
+      color: white;
+      margin: 0;
+      padding: 0;
+      text-align: center;
+    }
+
+    header {
+      background: rgba(0,0,0,0.7);
+      padding: 20px;
+      font-size: 1.8rem;
+      font-weight: 600;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.3);
+      letter-spacing: 1px;
+    }
+
+    .container {
+      max-width: 700px;
+      margin: 40px auto;
+      background: rgba(255,255,255,0.1);
+      padding: 30px;
+      border-radius: 20px;
+      box-shadow: 0 4px 20px rgba(0,0,0,0.4);
+      backdrop-filter: blur(8px);
+    }
+
+    h2 {
+      color: #00d4ff;
+      margin-bottom: 20px;
+    }
+
+    .question {
+      font-size: 1.1rem;
+      margin: 15px 0;
+    }
+
+    .option {
+      display: block;
+      background: rgba(255,255,255,0.2);
+      color: #fff;
+      border: none;
+      border-radius: 10px;
+      margin: 10px auto;
+      padding: 10px;
+      width: 80%;
+      cursor: pointer;
+      font-weight: 500;
+      transition: 0.3s;
+    }
+
+    .option:hover { background: #00d4ff; color: black; }
+
+    .hidden { display: none; }
+
+    .btn {
+      background: linear-gradient(90deg, #00c6ff, #0072ff);
+      color: white;
+      padding: 10px 20px;
+      border: none;
+      border-radius: 10px;
+      font-weight: 600;
+      cursor: pointer;
+      margin-top: 20px;
+      transition: 0.3s;
+    }
+
+    .btn:hover { transform: scale(1.05); background: #00d4ff; color: #111; }
+
+    .result {
+      font-size: 1.2rem;
+      font-weight: 600;
+      margin-top: 20px;
+    }
+
+    .badge {
+      background: gold;
+      color: black;
+      font-weight: 700;
+      padding: 8px 15px;
+      border-radius: 12px;
+      margin-top: 15px;
+      display: inline-block;
+    }
+
+    .golden-badge {
+      background: linear-gradient(45deg, gold, orange, gold);
+      color: #111;
+      font-size: 1.3rem;
+      padding: 12px 20px;
+      border-radius: 15px;
+      animation: glow 1.2s infinite alternate;
+    }
+
+    @keyframes glow {
+      from { box-shadow: 0 0 10px gold; }
+      to { box-shadow: 0 0 25px orange; }
+    }
+  </style>
+</head>
+<body>
+  <header>⚛️ Quantum Physics Quiz</header>
+
+  <div class="container">
+    <h2 id="stage-title">Stage 1: Easy</h2>
+    <div id="quiz">
+      <div id="question-container">
+        <div id="question" class="question"></div>
+        <div id="options"></div>
+      </div>
+      <button id="next-btn" class="btn hidden" onclick="nextQuestion()">Next</button>
+    </div>
+
+    <div id="result-container" class="hidden">
+      <h2>🎯 Stage Complete!</h2>
+      <p class="result" id="score"></p>
+      <div id="badge"></div>
+      <button id="next-stage-btn" class="btn" onclick="goToNextStage()">Next Stage →</button>
+      <button id="retry-btn" class="btn hidden" onclick="retryStage()">↻ Retry Stage</button>
+    </div>
+  </div>
+
+  <script>
+    const allQuestions = {
+      easy: [
+        { q: "Who proposed the quantum theory of radiation?", o: ["Einstein", "Planck", "Bohr", "Heisenberg"], a: "Planck" },
+        { q: "What is the Planck constant symbol?", o: ["λ", "c", "h", "μ"], a: "h" },
+        { q: "Photon energy is given by?", o: ["E=mc²", "E=hf", "E=hv²", "E=hc"], a: "E=hf" },
+        { q: "Which particle has zero rest mass?", o: ["Electron", "Neutron", "Photon", "Proton"], a: "Photon" },
+        { q: "Which phenomenon proves the particle nature of light?", o: ["Diffraction", "Photoelectric effect", "Interference", "Polarization"], a: "Photoelectric effect" },
+        { q: "De Broglie equation is?", o: ["λ = h/p", "E = hf", "v = fλ", "E = mc²"], a: "λ = h/p" },
+        { q: "The energy of an electron in an atom is?", o: ["Continuous", "Quantized", "Infinite", "Zero"], a: "Quantized" },
+        { q: "Who developed the uncertainty principle?", o: ["Bohr", "Heisenberg", "Rutherford", "Einstein"], a: "Heisenberg" },
+        { q: "In quantum physics, 'ψ' represents?", o: ["Charge", "Wave function", "Energy", "Mass"], a: "Wave function" },
+        { q: "Which constant relates energy and frequency?", o: ["Boltzmann", "Planck", "Avogadro", "Rydberg"], a: "Planck" }
+      ],
+      medium: [
+        { q: "What is the uncertainty relation between position and momentum?", o: ["Δx Δp ≥ h", "Δx Δp ≥ ħ/2", "Δx Δp = 0", "Δx Δp ≤ ħ"], a: "Δx Δp ≥ ħ/2" },
+        { q: "Wave function ψ must satisfy?", o: ["Normalization", "Differentiation", "Amplification", "Expansion"], a: "Normalization" },
+        { q: "Schrödinger equation represents?", o: ["Energy conservation", "Wave motion", "Quantum state evolution", "Nuclear force"], a: "Quantum state evolution" },
+        { q: "Quantum number n defines?", o: ["Energy level", "Shape", "Orientation", "Spin"], a: "Energy level" },
+        { q: "The probability density is given by?", o: ["ψ", "|ψ|", "|ψ|²", "ψ²"], a: "|ψ|²" },
+        { q: "Electron orbitals are described by?", o: ["Bohr model", "Schrödinger equation", "Maxwell law", "Coulomb's law"], a: "Schrödinger equation" },
+        { q: "The potential well model is used to explain?", o: ["Photon energy", "Bound states", "Wave optics", "Conductivity"], a: "Bound states" },
+        { q: "Quantum tunneling is seen in?", o: ["Classical mechanics", "Radioactive decay", "Optics", "Elastic collisions"], a: "Radioactive decay" },
+        { q: "Bohr’s quantization condition is?", o: ["2πr = nλ", "E=hf", "λ=h/p", "mv² = constant"], a: "2πr = nλ" },
+        { q: "A particle in a box has energy proportional to?", o: ["n", "n²", "√n", "1/n"], a: "n²" }
+      ],
+      hard: [
+        { q: "The expectation value ⟨x⟩ represents?", o: ["Exact position", "Average position", "Momentum", "Potential energy"], a: "Average position" },
+        { q: "For a particle in a 1D box, energy levels are?", o: ["E ∝ n", "E ∝ n²", "E ∝ 1/n", "E ∝ √n"], a: "E ∝ n²" },
+        { q: "Spin of an electron is?", o: ["1", "1/2", "0", "2"], a: "1/2" },
+        { q: "The Compton shift depends on?", o: ["Photon frequency", "Scattering angle", "Intensity", "Temperature"], a: "Scattering angle" },
+        { q: "Dirac equation combines?", o: ["Quantum mechanics and relativity", "Optics and waves", "Nuclear and atomic", "Thermal and mechanical"], a: "Quantum mechanics and relativity" },
+        { q: "Pauli exclusion principle applies to?", o: ["Bosons", "Photons", "Fermions", "All particles"], a: "Fermions" },
+        { q: "Which of these particles is a boson?", o: ["Proton", "Electron", "Photon", "Neutron"], a: "Photon" },
+        { q: "Wave-particle duality applies to?", o: ["Light only", "Matter only", "All particles", "Sound"], a: "All particles" },
+        { q: "In a potential barrier problem, transmission probability decreases with?", o: ["Barrier width", "Particle mass", "Energy difference", "All of these"], a: "All of these" },
+        { q: "Heisenberg’s principle implies?", o: ["Exact values possible", "Measurement limits", "No wave nature", "No quantization"], a: "Measurement limits" }
+      ]
+    };
+
+    let stage = "easy";
+    let currentQuestions = [];
+    let currentIndex = 0;
+    let score = 0;
+
+    const questionElem = document.getElementById("question");
+    const optionsElem = document.getElementById("options");
+    const nextBtn = document.getElementById("next-btn");
+    const quiz = document.getElementById("quiz");
+    const result = document.getElementById("result-container");
+    const scoreElem = document.getElementById("score");
+    const badgeElem = document.getElementById("badge");
+    const nextStageBtn = document.getElementById("next-stage-btn");
+    const retryBtn = document.getElementById("retry-btn");
+    const stageTitle = document.getElementById("stage-title");
+
+    function startStage() {
+      currentQuestions = shuffle([...allQuestions[stage]]).slice(0,10);
+      currentIndex = 0;
+      score = 0;
+      result.classList.add("hidden");
+      quiz.classList.remove("hidden");
+      nextBtn.classList.add("hidden");
+      loadQuestion();
+    }
+
+    function loadQuestion() {
+      const q = currentQuestions[currentIndex];
+      questionElem.textContent = q.q;
+      optionsElem.innerHTML = "";
+      q.o.forEach(opt => {
+        const btn = document.createElement("button");
+        btn.textContent = opt;
+        btn.classList.add("option");
+        btn.onclick = () => checkAnswer(opt);
+        optionsElem.appendChild(btn);
+      });
+    }
+
+    function checkAnswer(selected) {
+      const correct = currentQuestions[currentIndex].a;
+      const opts = document.querySelectorAll(".option");
+      opts.forEach(o => {
+        o.disabled = true;
+        if (o.textContent === correct) o.style.background = "#16a34a";
+        else if (o.textContent === selected) o.style.background = "#dc2626";
+      });
+      if (selected === correct) score++;
+      nextBtn.classList.remove("hidden");
+    }
+
+    function nextQuestion() {
+      currentIndex++;
+      if (currentIndex < currentQuestions.length) {
+        nextBtn.classList.add("hidden");
+        loadQuestion();
+      } else {
+        showResult();
+      }
+    }
+
+    function showResult() {
+      quiz.classList.add("hidden");
+      result.classList.remove("hidden");
+      scoreElem.textContent = `You scored ${score} / 10`;
+
+      if (score >= 7) {
+        badgeElem.innerHTML = `<span class='badge'>🏅 ${stage.toUpperCase()} Stage Cleared!</span>`;
+        retryBtn.classList.add("hidden");
+        if (stage === "hard") {
+          nextStageBtn.classList.add("hidden");
+          badgeElem.innerHTML = `<span class='golden-badge'>🏆 Golden Badge Earned!</span>`;
+        }
+      } else {
+        badgeElem.innerHTML = `<span class='badge' style='background:red;color:white;'>❌ Score below 7! Retry needed.</span>`;
+        nextStageBtn.classList.add("hidden");
+        retryBtn.classList.remove("hidden");
+      }
+    }
+
+    function goToNextStage() {
+      if (stage === "easy") stage = "medium";
+      else if (stage === "medium") stage = "hard";
+      stageTitle.textContent = `Stage: ${stage.charAt(0).toUpperCase() + stage.slice(1)}`;
+      nextStageBtn.classList.remove("hidden");
+      startStage();
+    }
+
+    function retryStage() {
+      startStage();
+    }
+
+    function shuffle(arr) {
+      return arr.sort(() => Math.random() - 0.5);
+    }
+
+    startStage();
+  </script>
+</body>
+</html>

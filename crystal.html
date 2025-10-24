@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Crystal Structure Quiz - Physics</title>
+<style>
+  body {
+    font-family: "Poppins", sans-serif;
+    background: linear-gradient(135deg, #1a2a6c, #b21f1f, #fdbb2d);
+    color: #fff;
+    margin: 0;
+    padding: 0;
+    text-align: center;
+    overflow-x: hidden;
+  }
+
+  header {
+    background: rgba(0, 0, 0, 0.4);
+    padding: 20px;
+    font-size: 1.8rem;
+    font-weight: 600;
+    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.3);
+  }
+
+  .container {
+    max-width: 700px;
+    margin: 40px auto;
+    background: rgba(255, 255, 255, 0.1);
+    border-radius: 20px;
+    padding: 30px;
+    box-shadow: 0 8px 25px rgba(0, 0, 0, 0.3);
+    backdrop-filter: blur(6px);
+  }
+
+  h2 { color: #00e0ff; }
+
+  button {
+    cursor: pointer;
+  }
+
+  .stage-btn, .next-btn, .retry-btn {
+    background: linear-gradient(135deg, #ff512f, #dd2476);
+    color: white;
+    border: none;
+    border-radius: 12px;
+    padding: 12px 25px;
+    margin: 10px;
+    font-weight: 600;
+    transition: 0.3s;
+  }
+
+  .stage-btn:hover, .next-btn:hover, .retry-btn:hover {
+    transform: scale(1.05);
+    background: linear-gradient(135deg, #ff9966, #ff5e62);
+  }
+
+  .stage-lock {
+    opacity: 0.5;
+    pointer-events: none;
+  }
+
+  .question {
+    font-size: 1.2rem;
+    margin: 20px 0;
+  }
+
+  .option {
+    background: linear-gradient(135deg, #667eea, #764ba2);
+    border: none;
+    border-radius: 10px;
+    color: white;
+    font-weight: 600;
+    padding: 10px;
+    margin: 8px auto;
+    width: 80%;
+    transition: 0.3s;
+  }
+
+  .option:hover {
+    transform: scale(1.05);
+    background: linear-gradient(135deg, #6a11cb, #2575fc);
+  }
+
+  .hidden { display: none; }
+
+  .score {
+    font-size: 1.3rem;
+    margin: 15px 0;
+  }
+
+  .golden-badge {
+    animation: shine 2s infinite linear;
+    font-size: 1.5rem;
+    color: gold;
+    font-weight: bold;
+  }
+
+  @keyframes shine {
+    0% { text-shadow: 0 0 5px gold; }
+    50% { text-shadow: 0 0 20px yellow, 0 0 40px orange; }
+    100% { text-shadow: 0 0 5px gold; }
+  }
+</style>
+</head>
+<body>
+
+<header>🔮 Crystal Structure - Physics Quiz</header>
+
+<div class="container">
+  <h2>Choose Your Stage</h2>
+  <div id="stages">
+    <button class="stage-btn" onclick="startStage('easy')">🟢 Easy Stage</button>
+    <button id="mediumBtn" class="stage-btn stage-lock">🟡 Medium Stage (Locked)</button>
+    <button id="hardBtn" class="stage-btn stage-lock">🔴 Hard Stage (Locked)</button>
+  </div>
+
+  <div id="quiz" class="hidden">
+    <h2 id="stage-title"></h2>
+    <div id="question" class="question"></div>
+    <div id="options"></div>
+    <button id="nextBtn" class="next-btn hidden" onclick="nextQuestion()">Next</button>
+  </div>
+
+  <div id="result" class="hidden">
+    <h2>Stage Result</h2>
+    <div id="score" class="score"></div>
+    <button id="retryBtn" class="retry-btn hidden" onclick="retryStage()">Retry Stage 🔁</button>
+    <button id="nextStageBtn" class="next-btn hidden" onclick="goToNextStage()">Next Stage ➡️</button>
+    <div id="finalBadge" class="hidden golden-badge">🏆 Golden Badge Unlocked! You Mastered Crystal Structure! 🏆</div>
+  </div>
+</div>
+
+<script>
+// Question bank
+const questionBank = {
+  easy: [
+    {q:"The smallest repeating unit in a crystal is called?",a:["Cell","Atom","Lattice","Unit Cell"],c:"Unit Cell"},
+    {q:"In a simple cubic structure, atoms are present at?",a:["Corners only","Corners and center","Center only","Faces only"],c:"Corners only"},
+    {q:"Which crystal has highest packing efficiency?",a:["BCC","HCP","FCC","SC"],c:"FCC"},
+    {q:"Coordination number of FCC structure is?",a:["6","8","12","4"],c:"12"},
+    {q:"A crystal with cubic symmetry has how many axes?",a:["2","3","4","6"],c:"3"},
+    {q:"Which law explains crystal planes?",a:["Bragg’s Law","Newton’s Law","Coulomb’s Law","Ohm’s Law"],c:"Bragg’s Law"},
+    {q:"In a BCC structure, the number of atoms per unit cell is?",a:["1","2","4","8"],c:"2"},
+    {q:"Which type of bonding is common in NaCl crystal?",a:["Covalent","Metallic","Ionic","Hydrogen"],c:"Ionic"},
+    {q:"The term ‘Lattice’ represents?",a:["Arrangement of atoms","Force","Energy level","Mass"],c:"Arrangement of atoms"},
+    {q:"Miller indices represent?",a:["Crystal direction","Crystal planes","Density","Atomic radius"],c:"Crystal planes"}
+  ],
+  medium: [
+    {q:"Bragg’s Law is nλ = ?",a:["2d sinθ","d sinθ","λ/d","2λ sinθ"],c:"2d sinθ"},
+    {q:"Number of atoms in FCC structure?",a:["2","3","4","6"],c:"4"},
+    {q:"Coordination number of BCC structure?",a:["6","8","12","4"],c:"8"},
+    {q:"Interplanar spacing for cubic crystals is given by?",a:["d = a/√(h²+k²+l²)","d = h+k+l","d = a²","d = a/hkl"],c:"d = a/√(h²+k²+l²)"},
+    {q:"Packing efficiency of BCC structure is?",a:["52%","68%","74%","90%"],c:"68%"},
+    {q:"Which element has diamond cubic structure?",a:["Iron","Silicon","Aluminium","Copper"],c:"Silicon"},
+    {q:"Atomic radius of BCC crystal is?",a:["(√3/4)a","a/2","(√2/4)a","a/√2"],c:"(√3/4)a"},
+    {q:"How many atoms are there in simple cubic structure?",a:["1","2","3","4"],c:"1"},
+    {q:"Which structure is most dense?",a:["FCC","BCC","HCP","SC"],c:"FCC"},
+    {q:"X-ray diffraction helps determine?",a:["Crystal structure","Temperature","Weight","Color"],c:"Crystal structure"}
+  ],
+  hard: [
+    {q:"In HCP, coordination number is?",a:["6","8","12","4"],c:"12"},
+    {q:"Atomic packing factor (APF) of FCC is?",a:["0.52","0.68","0.74","0.80"],c:"0.74"},
+    {q:"Relation between atomic radius (r) and lattice constant (a) for FCC?",a:["4r = √2a","4r = a","r = a/2","a = 2r"],c:"4r = √2a"},
+    {q:"For a cubic system, number of planes for (100) family is?",a:["3","6","4","2"],c:"3"},
+    {q:"Bragg angle increases with?",a:["Increasing λ","Decreasing λ","Increasing d","None"],c:"Increasing λ"},
+    {q:"Reciprocal lattice vector is represented as?",a:["G = ha + kb + lc","G = h + k + l","G = (hkl)","G = λsinθ"],c:"G = ha + kb + lc"},
+    {q:"In diamond cubic structure, atoms per unit cell?",a:["4","6","8","12"],c:"8"},
+    {q:"Plane with Miller indices (111) has how many intercepts?",a:["1","2","3","∞"],c:"3"},
+    {q:"Coordination number in diamond structure is?",a:["4","6","8","12"],c:"4"},
+    {q:"Example of FCC metal?",a:["Copper","Iron","Zinc","Magnesium"],c:"Copper"}
+  ]
+};
+
+let currentStage = '';
+let currentQuestions = [];
+let currentIndex = 0;
+let score = 0;
+
+function shuffle(arr){return arr.sort(()=>Math.random()-0.5);}
+
+function startStage(stage){
+  currentStage = stage;
+  currentQuestions = shuffle([...questionBank[stage]]).slice(0,10);
+  currentIndex = 0;
+  score = 0;
+  document.getElementById("stages").classList.add("hidden");
+  document.getElementById("quiz").classList.remove("hidden");
+  document.getElementById("stage-title").textContent = `Stage: ${stage.toUpperCase()}`;
+  showQuestion();
+}
+
+function showQuestion(){
+  const q = currentQuestions[currentIndex];
+  document.getElementById("question").textContent = q.q;
+  const optionsDiv = document.getElementById("options");
+  optionsDiv.innerHTML = "";
+  q.a.forEach(opt=>{
+    const btn=document.createElement("button");
+    btn.textContent=opt;
+    btn.className="option";
+    btn.onclick=()=>checkAnswer(opt);
+    optionsDiv.appendChild(btn);
+  });
+}
+
+function checkAnswer(selected){
+  const q = currentQuestions[currentIndex];
+  const buttons = document.querySelectorAll(".option");
+  buttons.forEach(btn=>{
+    btn.disabled=true;
+    if(btn.textContent===q.c)btn.style.background="#4CAF50";
+    else if(btn.textContent===selected)btn.style.background="#e63946";
+  });
+  if(selected===q.c)score++;
+  document.getElementById("nextBtn").classList.remove("hidden");
+}
+
+function nextQuestion(){
+  currentIndex++;
+  document.getElementById("nextBtn").classList.add("hidden");
+  if(currentIndex<currentQuestions.length){showQuestion();}
+  else{endStage();}
+}
+
+function endStage(){
+  document.getElementById("quiz").classList.add("hidden");
+  document.getElementById("result").classList.remove("hidden");
+  document.getElementById("score").textContent=`You scored ${score}/10`;
+  const retryBtn=document.getElementById("retryBtn");
+  const nextStageBtn=document.getElementById("nextStageBtn");
+  retryBtn.classList.add("hidden");
+  nextStageBtn.classList.add("hidden");
+
+  if(score>=7){
+    document.getElementById("score").innerHTML+=`<br>🎉 Great job! You passed ${currentStage.toUpperCase()} stage!`;
+    if(currentStage==="easy"){
+      document.getElementById("mediumBtn").classList.remove("stage-lock");
+    } else if(currentStage==="medium"){
+      document.getElementById("hardBtn").classList.remove("stage-lock");
+    } else if(currentStage==="hard"){
+      document.getElementById("finalBadge").classList.remove("hidden");
+    }
+    nextStageBtn.classList.remove("hidden");
+  } else {
+    document.getElementById("score").innerHTML+=`<br>❌ Score below 7. Please retry this stage.`;
+    retryBtn.classList.remove("hidden");
+  }
+}
+
+function retryStage(){
+  document.getElementById("result").classList.add("hidden");
+  startStage(currentStage);
+}
+
+function goToNextStage(){
+  document.getElementById("result").classList.add("hidden");
+  if(currentStage==="easy")startStage("medium");
+  else if(currentStage==="medium")startStage("hard");
+  else {
+    document.getElementById("finalBadge").classList.remove("hidden");
+  }
+}
+</script>
+</body>
+</html>

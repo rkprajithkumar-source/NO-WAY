@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Non-Destructive Materials Quiz</title>
+<style>
+  body {
+    font-family: "Poppins", sans-serif;
+    background: radial-gradient(circle at top left, #1a2a6c, #b21f1f, #fdbb2d);
+    color: #fff;
+    text-align: center;
+    margin: 0;
+    padding: 0;
+  }
+
+  header {
+    background: rgba(0,0,0,0.6);
+    padding: 20px;
+    font-size: 1.8rem;
+    font-weight: 600;
+    box-shadow: 0 4px 10px rgba(0,0,0,0.4);
+  }
+
+  .container {
+    max-width: 750px;
+    margin: 40px auto;
+    background: rgba(255,255,255,0.1);
+    padding: 35px;
+    border-radius: 20px;
+    box-shadow: 0 4px 25px rgba(0,0,0,0.5);
+    backdrop-filter: blur(10px);
+  }
+
+  h2 {
+    color: #ffeb3b;
+    text-shadow: 0 0 10px #ffeb3b;
+  }
+
+  .question { font-size: 1.1rem; margin: 20px 0; }
+
+  .option {
+    display: block;
+    background: rgba(255,255,255,0.2);
+    color: #fff;
+    border: none;
+    border-radius: 10px;
+    margin: 10px auto;
+    padding: 12px;
+    width: 80%;
+    cursor: pointer;
+    font-weight: 500;
+    transition: 0.3s;
+  }
+
+  .option:hover { background: #ffeb3b; color: #000; }
+
+  .hidden { display: none; }
+
+  .btn {
+    background: linear-gradient(90deg, #ff512f, #dd2476);
+    color: white;
+    padding: 12px 25px;
+    border: none;
+    border-radius: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    margin-top: 25px;
+    transition: 0.3s;
+  }
+
+  .btn:hover { transform: scale(1.05); background: #ffeb3b; color: #000; }
+
+  .result { font-size: 1.2rem; font-weight: 600; margin-top: 20px; }
+
+  .badge {
+    background: gold;
+    color: black;
+    font-weight: 700;
+    padding: 8px 15px;
+    border-radius: 12px;
+    margin-top: 15px;
+    display: inline-block;
+  }
+
+  .golden-badge {
+    background: linear-gradient(45deg, gold, orange, gold);
+    color: #111;
+    font-size: 1.3rem;
+    padding: 12px 20px;
+    border-radius: 15px;
+    animation: glow 1.2s infinite alternate;
+  }
+
+  @keyframes glow {
+    from { box-shadow: 0 0 10px gold; }
+    to { box-shadow: 0 0 25px orange; }
+  }
+</style>
+</head>
+<body>
+<header>🔬 Non-Destructive Materials Quiz</header>
+
+<div class="container">
+  <h2 id="stage-title">Stage 1: Easy</h2>
+
+  <div id="quiz">
+    <div id="question-container">
+      <div id="question" class="question"></div>
+      <div id="options"></div>
+    </div>
+    <button id="next-btn" class="btn hidden" onclick="nextQuestion()">Next</button>
+  </div>
+
+  <div id="result-container" class="hidden">
+    <h2>🎯 Stage Complete!</h2>
+    <p class="result" id="score"></p>
+    <div id="badge"></div>
+    <button id="next-stage-btn" class="btn" onclick="goToNextStage()">Next Stage →</button>
+    <button id="retry-btn" class="btn hidden" onclick="retryStage()">↻ Retry Stage</button>
+  </div>
+</div>
+
+<script>
+const allQuestions = {
+  easy: [
+    { q: "What does NDT stand for?", o: ["Non-Destructive Testing", "New Design Technology", "Nano Data Transmission", "Normal Destructive Test"], a: "Non-Destructive Testing" },
+    { q: "Which of the following is NOT an NDT method?", o: ["Ultrasonic Testing", "Magnetic Particle Testing", "Tensile Testing", "Radiography"], a: "Tensile Testing" },
+    { q: "Purpose of NDT is to detect?", o: ["External appearance", "Defects without damaging the component", "Component color", "Size measurement"], a: "Defects without damaging the component" },
+    { q: "Which NDT technique uses X-rays?", o: ["Ultrasonic Testing", "Radiographic Testing", "Dye Penetrant", "Visual Inspection"], a: "Radiographic Testing" },
+    { q: "Dye penetrant testing is mainly used for?", o: ["Porosity detection", "Surface crack detection", "Internal defect detection", "Thickness measurement"], a: "Surface crack detection" },
+    { q: "Magnetic particle testing works only for?", o: ["Ferromagnetic materials", "Non-metals", "Liquids", "Non-ferromagnetic materials"], a: "Ferromagnetic materials" },
+    { q: "Ultrasonic waves are of frequency above?", o: ["20 Hz", "20 kHz", "2 kHz", "200 Hz"], a: "20 kHz" },
+    { q: "Visual inspection is a ___ method.", o: ["Destructive", "Non-destructive", "Chemical", "Electrical"], a: "Non-destructive" },
+    { q: "Liquid penetrant test needs?", o: ["Magnetic field", "Visible or fluorescent dye", "Radiation", "Ultrasound"], a: "Visible or fluorescent dye" },
+    { q: "The main advantage of NDT is?", o: ["It damages the product", "It is costly", "It saves time and cost", "It cannot find defects"], a: "It saves time and cost" }
+  ],
+  medium: [
+    { q: "Which NDT method can detect internal flaws?", o: ["Dye Penetrant", "Magnetic Particle", "Radiographic", "Visual"], a: "Radiographic" },
+    { q: "Ultrasonic testing uses ___ waves.", o: ["Sound", "Light", "Infrared", "Microwave"], a: "Sound" },
+    { q: "Eddy current testing is suitable for?", o: ["Ferromagnetic metals", "Non-conductive materials", "Conductive materials", "Plastics"], a: "Conductive materials" },
+    { q: "Which gas is used in radiographic testing?", o: ["Oxygen", "Argon", "Xenon", "None"], a: "None" },
+    { q: "What defect is found by magnetic particle testing?", o: ["Surface and near surface cracks", "Internal porosity", "Hardness", "Thickness"], a: "Surface and near surface cracks" },
+    { q: "Which of the following is least expensive NDT method?", o: ["Radiography", "Ultrasonic", "Visual", "Eddy current"], a: "Visual" },
+    { q: "Penetrant testing can’t detect?", o: ["Open cracks", "Surface pores", "Internal voids", "Leaks"], a: "Internal voids" },
+    { q: "Fluorescent penetrant testing requires?", o: ["UV light", "X-rays", "Gamma rays", "Laser"], a: "UV light" },
+    { q: "Sound velocity in steel used for ultrasonic test is approx.?", o: ["1500 m/s", "5900 m/s", "340 m/s", "1000 m/s"], a: "5900 m/s" },
+    { q: "The radiographic film darkening indicates?", o: ["Less exposure", "More density of material", "More radiation passed through", "Defect-free area"], a: "More radiation passed through" }
+  ],
+  hard: [
+    { q: "Which source is commonly used in industrial radiography?", o: ["Cobalt-60", "Oxygen", "Hydrogen", "Nitrogen"], a: "Cobalt-60" },
+    { q: "Eddy current testing depends on change in?", o: ["Temperature", "Magnetic field", "Optical properties", "Radiation"], a: "Magnetic field" },
+    { q: "Ultrasonic testing can detect defects of size as small as?", o: ["0.01 mm", "1 mm", "10 mm", "0.1 mm"], a: "0.1 mm" },
+    { q: "In ultrasonic testing, which mode is used to measure thickness?", o: ["A-scan", "B-scan", "C-scan", "X-scan"], a: "A-scan" },
+    { q: "The wavelength of X-rays used in radiography is in?", o: ["Nanometer range", "Centimeter range", "Meter range", "Millimeter range"], a: "Nanometer range" },
+    { q: "Which NDT method can detect corrosion under insulation?", o: ["Eddy current", "Thermography", "Magnetic", "Ultrasonic"], a: "Thermography" },
+    { q: "Which factor affects ultrasonic wave reflection?", o: ["Surface roughness", "Density difference", "Impedance mismatch", "All of these"], a: "All of these" },
+    { q: "In magnetic particle testing, which medium is used?", o: ["Dry powder or wet suspension", "Acid", "Gas", "Water only"], a: "Dry powder or wet suspension" },
+    { q: "Gamma rays are produced from?", o: ["Nuclear decay", "Electron excitation", "Laser", "Heat"], a: "Nuclear decay" },
+    { q: "Which test can detect both surface and subsurface defects?", o: ["Radiographic", "Dye penetrant", "Magnetic particle", "Visual"], a: "Magnetic particle" }
+  ]
+};
+
+let stage = "easy";
+let currentQuestions = [];
+let index = 0;
+let score = 0;
+
+const questionElem = document.getElementById("question");
+const optionsElem = document.getElementById("options");
+const nextBtn = document.getElementById("next-btn");
+const quiz = document.getElementById("quiz");
+const result = document.getElementById("result-container");
+const scoreElem = document.getElementById("score");
+const badgeElem = document.getElementById("badge");
+const nextStageBtn = document.getElementById("next-stage-btn");
+const retryBtn = document.getElementById("retry-btn");
+const stageTitle = document.getElementById("stage-title");
+
+function startStage() {
+  currentQuestions = shuffle([...allQuestions[stage]]).slice(0,10);
+  index = 0;
+  score = 0;
+  result.classList.add("hidden");
+  quiz.classList.remove("hidden");
+  nextBtn.classList.add("hidden");
+  loadQuestion();
+}
+
+function loadQuestion() {
+  const q = currentQuestions[index];
+  questionElem.textContent = q.q;
+  optionsElem.innerHTML = "";
+  q.o.forEach(opt => {
+    const btn = document.createElement("button");
+    btn.textContent = opt;
+    btn.classList.add("option");
+    btn.onclick = () => checkAnswer(opt);
+    optionsElem.appendChild(btn);
+  });
+}
+
+function checkAnswer(selected) {
+  const correct = currentQuestions[index].a;
+  const opts = document.querySelectorAll(".option");
+  opts.forEach(o => {
+    o.disabled = true;
+    if (o.textContent === correct) o.style.background = "#16a34a";
+    else if (o.textContent === selected) o.style.background = "#dc2626";
+  });
+  if (selected === correct) score++;
+  nextBtn.classList.remove("hidden");
+}
+
+function nextQuestion() {
+  index++;
+  if (index < currentQuestions.length) {
+    nextBtn.classList.add("hidden");
+    loadQuestion();
+  } else {
+    showResult();
+  }
+}
+
+function showResult() {
+  quiz.classList.add("hidden");
+  result.classList.remove("hidden");
+  scoreElem.textContent = `You scored ${score} / 10`;
+
+  if (score >= 7) {
+    badgeElem.innerHTML = `<span class='badge'>🏅 ${stage.toUpperCase()} Stage Cleared!</span>`;
+    retryBtn.classList.add("hidden");
+    nextStageBtn.classList.remove("hidden");
+    if (stage === "hard") {
+      nextStageBtn.classList.add("hidden");
+      badgeElem.innerHTML = `<span class='golden-badge'>🏆 Golden Badge Earned!</span>`;
+    }
+  } else {
+    badgeElem.innerHTML = `<span class='badge' style='background:red;color:white;'>❌ Score below 7! Retry needed.</span>`;
+    nextStageBtn.classList.add("hidden");
+    retryBtn.classList.remove("hidden");
+  }
+}
+
+function goToNextStage() {
+  if (stage === "easy") stage = "medium";
+  else if (stage === "medium") stage = "hard";
+  stageTitle.textContent = `Stage: ${stage.charAt(0).toUpperCase() + stage.slice(1)}`;
+  startStage();
+}
+
+function retryStage() {
+  startStage();
+}
+
+function shuffle(arr) {
+  return arr.sort(() => Math.random() - 0.5);
+}
+
+startStage();
+</script>
+</body>
+</html>

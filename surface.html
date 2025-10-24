@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Properties of Surfaces and Solids</title>
+<style>
+  body {
+    font-family: "Poppins", sans-serif;
+    background: linear-gradient(135deg, #243B55, #141E30);
+    color: #fff;
+    margin: 0;
+    padding: 0;
+    text-align: center;
+  }
+
+  header {
+    background: rgba(255,255,255,0.1);
+    padding: 20px;
+    font-size: 1.8rem;
+    font-weight: bold;
+    letter-spacing: 1px;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.3);
+  }
+
+  .container {
+    max-width: 750px;
+    margin: 40px auto;
+    background: rgba(255,255,255,0.1);
+    padding: 25px;
+    border-radius: 15px;
+    box-shadow: 0 6px 25px rgba(0,0,0,0.4);
+  }
+
+  .btn {
+    background: #00b4d8;
+    color: white;
+    padding: 12px 20px;
+    border: none;
+    border-radius: 12px;
+    margin: 10px;
+    font-size: 1rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.3s;
+  }
+
+  .btn:hover { background: #0096c7; transform: scale(1.05); }
+
+  .option {
+    background: rgba(255,255,255,0.2);
+    border: none;
+    border-radius: 10px;
+    color: #fff;
+    padding: 10px;
+    margin: 8px;
+    width: 80%;
+    cursor: pointer;
+    font-size: 1rem;
+    transition: 0.3s;
+  }
+
+  .option:hover { background: rgba(255,255,255,0.35); }
+
+  .hidden { display: none; }
+
+  .badge {
+    background: gold;
+    color: black;
+    padding: 10px 20px;
+    border-radius: 15px;
+    font-weight: bold;
+    font-size: 1.2rem;
+    animation: shine 1s infinite alternate;
+  }
+
+  @keyframes shine {
+    from { box-shadow: 0 0 10px gold; }
+    to { box-shadow: 0 0 25px gold; }
+  }
+</style>
+</head>
+<body>
+
+<header>🏗️ Engineering Mechanics - Properties of Surfaces and Solids</header>
+
+<div class="container">
+  <h2 id="level-title">Level 1: Easy</h2>
+  <p id="question"></p>
+  <div id="options"></div>
+  <button id="next-btn" class="btn hidden" onclick="nextQuestion()">Next</button>
+
+  <div id="result" class="hidden">
+    <h3 id="score"></h3>
+    <button class="btn" id="retry-btn" onclick="retry()">🔁 Retry</button>
+    <button class="btn" id="next-level-btn" onclick="nextLevel()">➡ Next Level</button>
+    <div id="badge" class="hidden"></div>
+  </div>
+</div>
+
+<script>
+  const levels = ["Easy", "Medium", "Hard"];
+  let currentLevel = 0;
+  let currentQuestion = 0;
+  let score = 0;
+
+  const questionElem = document.getElementById("question");
+  const optionsElem = document.getElementById("options");
+  const nextBtn = document.getElementById("next-btn");
+  const resultElem = document.getElementById("result");
+  const scoreElem = document.getElementById("score");
+  const retryBtn = document.getElementById("retry-btn");
+  const nextLevelBtn = document.getElementById("next-level-btn");
+  const badgeElem = document.getElementById("badge");
+
+  const questionBank = {
+    Easy: [
+      { q: "What is the centroid of a uniform rectangle?", o: ["At its geometric center", "At base", "At top", "At one corner"], a: "At its geometric center" },
+      { q: "What is the centroidal axis?", o: ["Axis passing through centroid", "Axis at base", "Axis at corner", "None"], a: "Axis passing through centroid" },
+      { q: "The moment of inertia of a rectangle about its base is:", o: ["bh³/3", "bh³/12", "bh²/12", "b²h/12"], a: "bh³/3" },
+      { q: "Centroid of a triangle from base is:", o: ["h/2", "h/3", "2h/3", "h"], a: "h/3" },
+      { q: "The moment of inertia depends on:", o: ["Area", "Shape", "Position of axis", "All of these"], a: "All of these" },
+      { q: "Unit of moment of inertia is:", o: ["kg·m", "m²", "m⁴", "kg·m²"], a: "m⁴" },
+      { q: "The centroid of a semicircle lies at:", o: ["r/2", "4r/3π", "r/3", "2r/3"], a: "4r/3π" },
+      { q: "What is polar moment of inertia?", o: ["Moment about polar axis", "Moment about centroid", "Moment about base", "None"], a: "Moment about polar axis" },
+      { q: "Moment of inertia of a circular area about its diameter:", o: ["πr⁴/4", "πr⁴/8", "πr⁴/16", "πr⁴/12"], a: "πr⁴/4" },
+      { q: "Area of a rectangle is:", o: ["b×h", "2b+h", "b/h", "b²h"], a: "b×h" }
+    ],
+    Medium: [
+      { q: "The centroid of a semicircular lamina is at a distance of ___ from base:", o: ["r/2", "4r/3π", "r/3", "r"], a: "4r/3π" },
+      { q: "Parallel axis theorem relates:", o: ["I about any axis and centroidal axis", "Area and centroid", "Mass and weight", "None"], a: "I about any axis and centroidal axis" },
+      { q: "Moment of inertia of triangle about base:", o: ["bh³/3", "bh³/12", "bh²/12", "b²h/3"], a: "bh³/12" },
+      { q: "Centroid of a trapezium lies:", o: ["At mid height", "Depends on parallel sides", "At centroid of base", "At the center"], a: "Depends on parallel sides" },
+      { q: "The radius of gyration is given by:", o: ["√(I/A)", "I/A", "I²/A", "A/I"], a: "√(I/A)" },
+      { q: "The centroid divides the median in ratio:", o: ["2:1", "1:2", "1:1", "3:1"], a: "2:1" },
+      { q: "Moment of inertia of circle about its centroidal axis is:", o: ["πr⁴/4", "πr⁴/8", "πr⁴/64", "πr⁴/16"], a: "πr⁴/4" },
+      { q: "If two areas are symmetric, their centroid lies on:", o: ["Axis of symmetry", "Base", "Top", "Random line"], a: "Axis of symmetry" },
+      { q: "Moment of inertia increases with:", o: ["Square of distance from axis", "Linear distance", "Area", "Mass"], a: "Square of distance from axis" },
+      { q: "Composite sections’ centroid is found using:", o: ["Area moments", "Area sum", "Force balance", "None"], a: "Area moments" }
+    ],
+    Hard: [
+      { q: "The product of inertia of symmetrical areas about centroidal axes is:", o: ["Zero", "Maximum", "Minimum", "Negative"], a: "Zero" },
+      { q: "Moment of inertia of a hollow circle about centroid:", o: ["π/64(D⁴ - d⁴)", "π/32(D⁴ - d⁴)", "π/8(D⁴ - d⁴)", "π/4(D⁴ - d⁴)"], a: "π/64(D⁴ - d⁴)" },
+      { q: "Moment of inertia of rectangle about its diagonal:", o: ["bh³/12 + b³h/12", "bh³/12", "bh²/12", "b³h/3"], a: "bh³/12 + b³h/12" },
+      { q: "Centroid of quarter circle from the center:", o: ["4r/3π", "r/2", "r/3", "2r/3"], a: "4r/3π" },
+      { q: "Moment of inertia for an ellipse about minor axis:", o: ["πab³/4", "πa³b/4", "πa²b²/4", "πa³b³/4"], a: "πab³/4" },
+      { q: "If Ixx=Iyy, the shape is:", o: ["Circular", "Rectangular", "Triangular", "Trapezoidal"], a: "Circular" },
+      { q: "Product of inertia represents:", o: ["Rotation of axes", "Deformation", "Shear", "Area"], a: "Rotation of axes" },
+      { q: "The centroid of a hemisphere from the base is:", o: ["3r/8", "r/2", "r/4", "2r/3"], a: "3r/8" },
+      { q: "Moment of inertia of a triangle about centroidal axis parallel to base:", o: ["bh³/36", "bh³/12", "bh³/9", "bh³/3"], a: "bh³/36" },
+      { q: "Radius of gyration squared equals:", o: ["I/A", "I²/A", "A/I", "I/A²"], a: "I/A" }
+    ]
+  };
+
+  let questions = [];
+
+  function startLevel() {
+    const level = levels[currentLevel];
+    document.getElementById("level-title").textContent = `Level ${currentLevel + 1}: ${level}`;
+    questions = questionBank[level].sort(() => Math.random() - 0.5);
+    currentQuestion = 0;
+    score = 0;
+    resultElem.classList.add("hidden");
+    nextBtn.classList.add("hidden");
+    loadQuestion();
+  }
+
+  function loadQuestion() {
+    const q = questions[currentQuestion];
+    questionElem.textContent = q.q;
+    optionsElem.innerHTML = "";
+    q.o.forEach(opt => {
+      const btn = document.createElement("button");
+      btn.textContent = opt;
+      btn.classList.add("option");
+      btn.onclick = () => checkAnswer(opt);
+      optionsElem.appendChild(btn);
+    });
+  }
+
+  function checkAnswer(selected) {
+    const correct = questions[currentQuestion].a;
+    const options = document.querySelectorAll(".option");
+    options.forEach(opt => {
+      opt.disabled = true;
+      if (opt.textContent === correct) opt.style.background = "#16a34a";
+      else if (opt.textContent === selected) opt.style.background = "#dc2626";
+    });
+    if (selected === correct) score++;
+    nextBtn.classList.remove("hidden");
+  }
+
+  function nextQuestion() {
+    currentQuestion++;
+    if (currentQuestion < questions.length) {
+      nextBtn.classList.add("hidden");
+      loadQuestion();
+    } else showResult();
+  }
+
+  function showResult() {
+    questionElem.textContent = "";
+    optionsElem.innerHTML = "";
+    nextBtn.classList.add("hidden");
+    resultElem.classList.remove("hidden");
+    scoreElem.textContent = `You scored ${score} / ${questions.length}`;
+    if (score < 7) {
+      retryBtn.classList.remove("hidden");
+      nextLevelBtn.classList.add("hidden");
+    } else {
+      retryBtn.classList.add("hidden");
+      nextLevelBtn.classList.remove("hidden");
+    }
+  }
+
+  function retry() { startLevel(); }
+
+  function nextLevel() {
+    currentLevel++;
+    if (currentLevel < levels.length) startLevel();
+    else {
+      document.querySelector(".container").innerHTML = `
+        <h2>🏆 Congratulations!</h2>
+        <p>You have completed all 3 levels of Properties of Surfaces and Solids!</p>
+        <div class='badge'>🥇 Golden Badge Earned!</div>
+      `;
+    }
+  }
+
+  startLevel();
+</script>
+</body>
+</html>

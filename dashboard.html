@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Student Quest Dashboard</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      transition: all 0.3s ease;
+    }
+
+    body {
+      margin: 0;
+      font-family: "Poppins", sans-serif;
+      background: linear-gradient(135deg, #89f7fe 0%, #66a6ff 100%);
+      color: #222;
+      overflow-x: hidden;
+    }
+
+    header {
+      background: rgba(255,255,255,0.25);
+      padding: 15px 25px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      backdrop-filter: blur(10px);
+      box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+      border-bottom: 2px solid rgba(255,255,255,0.2);
+      animation: slideDown 0.8s ease-out;
+    }
+
+    @keyframes slideDown {
+      from { transform: translateY(-50px); opacity: 0; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+
+    header h1 {
+      margin: 0;
+      font-size: 1.8rem;
+      color: #1a1a40;
+      text-shadow: 1px 1px 2px rgba(0,0,0,0.1);
+    }
+
+    .stats {
+      display: flex;
+      gap: 20px;
+      font-size: 1rem;
+      color: #333;
+      background: rgba(255,255,255,0.3);
+      padding: 10px 20px;
+      border-radius: 15px;
+    }
+
+    /* Dashboard Container */
+    .dashboard {
+      max-width: 900px;
+      margin: 50px auto;
+      padding: 20px;
+      text-align: center;
+      animation: fadeIn 1s ease;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(20px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .welcome {
+      background: rgba(255,255,255,0.4);
+      padding: 25px;
+      border-radius: 25px;
+      box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+      margin-bottom: 40px;
+    }
+
+    .welcome h2 {
+      font-size: 2rem;
+      color: #1a1a40;
+    }
+
+    .welcome p {
+      color: #333;
+      font-size: 1.1rem;
+    }
+
+    /* Progress Section */
+    .progress-section {
+      display: flex;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 40px;
+      margin-bottom: 40px;
+    }
+
+    .progress-card {
+      width: 180px;
+      background: rgba(255,255,255,0.6);
+      border-radius: 20px;
+      padding: 25px;
+      box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+      transition: transform 0.3s ease;
+    }
+
+    .progress-card:hover {
+      transform: translateY(-8px);
+    }
+
+    .progress-circle {
+      width: 120px;
+      height: 120px;
+      border-radius: 50%;
+      margin: 0 auto 15px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: bold;
+      color: #1a1a40;
+      background: conic-gradient(#4facfe var(--percent), #e0e0e0 0deg);
+      animation: rotate 2s linear infinite;
+    }
+
+    @keyframes rotate {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+
+    .progress-card p {
+      margin: 0;
+      color: #333;
+      font-weight: 600;
+    }
+
+    /* Test Section */
+    .test-section {
+      background: rgba(255,255,255,0.5);
+      padding: 40px;
+      border-radius: 30px;
+      box-shadow: 0 5px 25px rgba(0,0,0,0.1);
+      margin: 60px auto;
+      width: 70%;
+      animation: popUp 1.2s ease;
+    }
+
+    @keyframes popUp {
+      from { opacity: 0; transform: scale(0.8); }
+      to { opacity: 1; transform: scale(1); }
+    }
+
+    .test-btn {
+      background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+      color: white;
+      border: none;
+      font-size: 1.4rem;
+      padding: 20px 60px;
+      border-radius: 40px;
+      cursor: pointer;
+      font-weight: 700;
+      letter-spacing: 1px;
+      box-shadow: 0 8px 25px rgba(0,0,0,0.2);
+      transition: transform 0.3s, box-shadow 0.3s;
+    }
+
+    .test-btn:hover {
+      transform: scale(1.1);
+      box-shadow: 0 10px 35px rgba(0,0,0,0.3);
+    }
+
+    /* Badges Section */
+    .badges {
+      background: rgba(255,255,255,0.4);
+      border-radius: 25px;
+      padding: 25px;
+      margin-top: 50px;
+      box-shadow: 0 5px 20px rgba(0,0,0,0.1);
+      animation: fadeIn 1.2s ease;
+    }
+
+    .badge {
+      display: inline-block;
+      background: linear-gradient(135deg, #ffde59 0%, #ff914d 100%);
+      color: #222;
+      padding: 10px 20px;
+      border-radius: 30px;
+      margin: 10px;
+      font-weight: 700;
+      font-size: 1rem;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.2);
+      transform: scale(1);
+      transition: transform 0.3s ease;
+    }
+
+    .badge:hover {
+      transform: scale(1.1);
+    }
+
+  </style>
+</head>
+
+<body>
+  <header>
+    <h1>🎓 Student Quest</h1>
+    <div class="stats">
+      <span>🔥 Streak: <span id="streak">0</span></span>
+      <span>⭐ XP: <span id="xp">0</span></span>
+    </div>
+  </header>
+
+  <section class="dashboard">
+    <div class="welcome">
+      <h2>Welcome back, Champion!</h2>
+      <p>Keep learning, keep glowing 🌟</p>
+    </div>
+
+    <div class="progress-section">
+      <div class="progress-card">
+        <div class="progress-circle" id="xp-ring" style="--percent:180deg;">0 XP</div>
+        <p>Experience Points</p>
+      </div>
+      <div class="progress-card">
+        <div class="progress-circle" id="streak-ring" style="--percent:90deg;">0🔥</div>
+        <p>Learning Streak</p>
+      </div>
+    </div>
+
+    <div class="test-section">
+      <h3>🧾 Ready to Challenge Yourself?</h3>
+      <p>Complete tests, gain XP, and unlock golden badges!</p>
+      <button class="test-btn" onclick="window.location.href='test.html'">🚀 Start Test</button>
+    </div>
+
+    <div class="badges">
+      <h3>🏅 Achievements</h3>
+      <div id="badges"></div>
+    </div>
+  </section>
+
+  <script>
+    let xp = parseInt(localStorage.getItem("xp")) || 0;
+    let streak = parseInt(localStorage.getItem("streak")) || 0;
+    let badges = JSON.parse(localStorage.getItem("badges") || "[]");
+
+    const xpElem = document.getElementById("xp");
+    const streakElem = document.getElementById("streak");
+    const xpRing = document.getElementById("xp-ring");
+    const streakRing = document.getElementById("streak-ring");
+    const badgeDiv = document.getElementById("badges");
+
+    function updateDashboard() {
+      xpElem.textContent = xp;
+      streakElem.textContent = streak;
+      badgeDiv.innerHTML = badges.map(b => `<span class='badge'>${b}</span>`).join("");
+      xpRing.style.setProperty("--percent", Math.min((xp % 100)/100*360,360) + "deg");
+      streakRing.style.setProperty("--percent", Math.min(streak/10*36,360) + "deg");
+      xpRing.textContent = `${xp} XP`;
+      streakRing.textContent = `${streak}🔥`;
+    }
+
+    updateDashboard();
+  </script>
+</body>
+</html>

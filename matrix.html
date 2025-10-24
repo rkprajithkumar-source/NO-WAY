@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Matrix & Eigenvalue Problem Quiz</title>
+<style>
+  body {
+    font-family: "Poppins", sans-serif;
+    background: linear-gradient(135deg, #1a1a2e, #162447, #1f4068);
+    color: #fff;
+    text-align: center;
+    margin: 0;
+  }
+  header {
+    background: rgba(0,0,0,0.4);
+    padding: 20px;
+    font-size: 1.8rem;
+    font-weight: 600;
+    box-shadow: 0 4px 10px rgba(0,0,0,0.3);
+  }
+  .container {
+    max-width: 700px;
+    margin: 40px auto;
+    background: rgba(255,255,255,0.1);
+    border-radius: 20px;
+    padding: 30px;
+    box-shadow: 0 8px 25px rgba(0,0,0,0.3);
+    backdrop-filter: blur(6px);
+  }
+  h2 { color: #00e0ff; margin-bottom: 20px; }
+  button {
+    padding: 12px 25px;
+    border-radius: 12px;
+    border: none;
+    cursor: pointer;
+    font-weight: 600;
+    margin: 8px 0;
+    transition: all 0.3s ease;
+  }
+  .start-btn { background: linear-gradient(135deg, #ff6a00, #ee0979); color: #fff; }
+  .start-btn:hover { transform: scale(1.05); }
+  .option { background: linear-gradient(135deg, #0072ff, #00c6ff); color: #fff; display: block; width: 100%; }
+  .option:hover { transform: scale(1.03); }
+  .hidden { display: none; }
+  .stage-lock { opacity: 0.5; pointer-events: none; }
+  .score { font-size: 1.3rem; margin: 20px 0; }
+  .badge { background: gold; color: #111; padding: 8px 15px; border-radius: 12px; font-weight: bold; display: inline-block; }
+</style>
+</head>
+<body>
+
+<header>🧮 Matrix & Eigenvalue Problem Quiz</header>
+
+<div class="container">
+  <h2>Select Stage</h2>
+  <div id="stages">
+    <button class="start-btn" onclick="startStage('easy')">🟢 Easy Stage</button>
+    <button id="mediumBtn" class="start-btn stage-lock">🟡 Medium Stage (Locked)</button>
+    <button id="hardBtn" class="start-btn stage-lock">🔴 Hard Stage (Locked)</button>
+  </div>
+
+  <div id="quiz" class="hidden">
+    <h2 id="stage-title"></h2>
+    <div id="question" style="margin: 20px 0; font-size:1.2rem;"></div>
+    <div id="options"></div>
+    <button id="nextBtn" class="start-btn hidden" onclick="nextQuestion()">Next</button>
+    <div class="score" id="score"></div>
+  </div>
+
+  <div id="badgeContainer" class="hidden">
+    <h2>🎉 Stage Completed!</h2>
+    <div class="badge" id="badge"></div>
+    <button class="start-btn" onclick="location.reload()">Back to Menu</button>
+  </div>
+</div>
+
+<script>
+const questionBank = {
+  easy: [
+    {q:"The determinant of a 2x2 matrix [[a,b],[c,d]] is?", a:["ad-bc","ab-cd","a+b+c+d","ad+bc"], c:"ad-bc"},
+    {q:"Eigenvalues of identity matrix are?", a:["1","0","-1","Cannot determine"], c:"1"},
+    {q:"Trace of a matrix is?", a:["Sum of diagonal elements","Sum of all elements","Product of diagonal","Difference of diagonal"], c:"Sum of diagonal elements"},
+    {q:"For matrix [[2,0],[0,3]], eigenvalues are?", a:["2 and 3","0 and 0","1 and 1","-2 and -3"], c:"2 and 3"},
+    {q:"If det(A)=0, then A is?", a:["Singular","Invertible","Diagonal","Identity"], c:"Singular"},
+    {q:"Eigenvector of identity matrix?", a:["Any nonzero vector","Zero vector","Only standard basis","None"], c:"Any nonzero vector"},
+    {q:"Determinant of a triangular matrix?", a:["Product of diagonal","Sum of diagonal","Always 1","Always 0"], c:"Product of diagonal"},
+    {q:"Trace of zero matrix?", a:["0","Undefined","Depends on size","1"], c:"0"},
+    {q:"If A is 2x2 with det(A)=5, then det(2A)?", a:["20","10","25","2"], c:"20"},
+    {q:"Eigenvalue λ of A satisfies?", a:["det(A-λI)=0","Aλ=0","A+λ=I","det(A+λI)=1"], c:"det(A-λI)=0"}
+  ],
+  medium: [
+    {q:"If A=[[1,2],[2,1]], eigenvalues are?", a:["3,-1","2,2","1,1","0,3"], c:"3,-1"},
+    {q:"If A is diagonal, eigenvectors are?", a:["Standard basis vectors","Zero vectors","None","Random vectors"], c:"Standard basis vectors"},
+    {q:"Sum of eigenvalues equals?", a:["Trace of matrix","Determinant","Rank","Zero"], c:"Trace of matrix"},
+    {q:"Product of eigenvalues equals?", a:["Determinant","Trace","Rank","Zero"], c:"Determinant"},
+    {q:"Matrix A=[[0,1],[-2,-3]], eigenvalues?", a:["-1,-2","1,2","0,0","-3,3"], c:"-1,-2"},
+    {q:"Eigenvectors corresponding to distinct eigenvalues?", a:["Linearly independent","Dependent","Same vector","Zero"], c:"Linearly independent"},
+    {q:"Characteristic polynomial is?", a:["det(A-λI)","Aλ","Trace(A)","det(A+λI)"], c:"det(A-λI)"},
+    {q:"If eigenvalue is zero, matrix is?", a:["Singular","Invertible","Diagonal","None"], c:"Singular"},
+    {q:"Matrix [[2,1],[1,2]] eigenvalues?", a:["3,1","2,2","0,0","1,-3"], c:"3,1"},
+    {q:"Eigenvalue of scalar matrix λI?", a:["λ","0","1","-λ"], c:"λ"}
+  ],
+  hard: [
+    {q:"Matrix A=[[4,1],[2,3]] eigenvalues?", a:["5,2","4,3","3,5","1,6"], c:"5,2"},
+    {q:"If A is symmetric, eigenvectors are?", a:["Orthogonal","Parallel","Zero","Dependent"], c:"Orthogonal"},
+    {q:"Cayley-Hamilton theorem states?", a:["A satisfies its characteristic polynomial","Eigenvectors are zero","Trace=determinant","Matrix invertible"], c:"A satisfies its characteristic polynomial"},
+    {q:"Matrix [[0,-1],[1,0]] eigenvalues?", a:["i,-i","1,-1","0,0","2,2"], c:"i,-i"},
+    {q:"If λ is eigenvalue of A, then λ^n is eigenvalue of?", a:["A^n","A","2A","A+I"], c:"A^n"},
+    {q:"Eigenvectors corresponding to repeated eigenvalues?", a:["May be chosen orthogonal","Must be identical","Zero vector","None"], c:"May be chosen orthogonal"},
+    {q:"If det(A)=0, eigenvalue?", a:["0","1","-1","Cannot say"], c:"0"},
+    {q:"Eigenvectors of diagonalizable matrix?", a:["Form basis","Cannot form basis","Zero","Random"], c:"Form basis"},
+    {q:"If A symmetric, eigenvalues are?", a:["Real","Complex","Imaginary","None"], c:"Real"},
+    {q:"For 3x3 matrix, sum of eigenvalues?", a:["Trace of matrix","Determinant","Product","None"], c:"Trace of matrix"}
+  ]
+};
+
+let currentStage = '';
+let currentQuestions = [];
+let currentIndex = 0;
+let score = 0;
+
+function shuffle(arr){ return arr.sort(()=> Math.random()-0.5); }
+
+function startStage(stage){
+  currentStage = stage;
+  currentQuestions = shuffle(questionBank[stage]).slice(0,10);
+  currentIndex = 0;
+  score = 0;
+  document.getElementById("stages").classList.add("hidden");
+  document.getElementById("quiz").classList.remove("hidden");
+  document.getElementById("stage-title").textContent = `Stage: ${stage.toUpperCase()}`;
+  showQuestion();
+}
+
+function showQuestion(){
+  const q = currentQuestions[currentIndex];
+  const optDiv = document.getElementById("options");
+  optDiv.innerHTML = '';
+  document.getElementById("question").textContent = q.q;
+  q.a.forEach(opt=>{
+    const btn = document.createElement("button");
+    btn.textContent = opt;
+    btn.className = 'option';
+    btn.onclick = ()=>checkAnswer(opt);
+    optDiv.appendChild(btn);
+  });
+}
+
+function checkAnswer(selected){
+  const q = currentQuestions[currentIndex];
+  const buttons = document.querySelectorAll(".option");
+  buttons.forEach(btn=>{
+    btn.disabled=true;
+    if(btn.textContent===q.c) btn.style.background="#4CAF50";
+    else if(btn.textContent===selected) btn.style.background="#ff3b3b";
+  });
+  if(selected===q.c) score++;
+  document.getElementById("nextBtn").classList.remove("hidden");
+}
+
+function nextQuestion(){
+  currentIndex++;
+  document.getElementById("nextBtn").classList.add("hidden");
+  if(currentIndex<currentQuestions.length) showQuestion();
+  else endStage();
+}
+
+function endStage(){
+  document.getElementById("quiz").classList.add("hidden");
+  document.getElementById("badgeContainer").classList.remove("hidden");
+
+  if(score<7){
+    document.getElementById("badge").textContent=`You scored ${score}/10. Retry ${currentStage} stage! 🔄`;
+  }else{
+    document.getElementById("badge").textContent=`Stage Cleared! Score: ${score}/10 🏅`;
+    if(currentStage==='easy') document.getElementById("mediumBtn").classList.remove("stage-lock");
+    if(currentStage==='medium') document.getElementById("hardBtn").classList.remove("stage-lock");
+    if(currentStage==='hard') document.getElementById("badge").textContent="🎖️ Congratulations! Golden Badge Earned! 🏅";
+    localStorage.setItem(`stage_${currentStage}`,score);
+  }
+}
+
+window.onload = ()=>{
+  if(localStorage.getItem("stage_easy")>=7) document.getElementById("mediumBtn").classList.remove("stage-lock");
+  if(localStorage.getItem("stage_medium")>=7) document.getElementById("hardBtn").classList.remove("stage-lock");
+};
+</script>
+</body>
+</html>

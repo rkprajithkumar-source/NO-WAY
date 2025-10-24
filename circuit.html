@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Electrical Circuits - Level 2</title>
+<style>
+  body {
+    font-family: "Poppins", sans-serif;
+    background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%);
+    margin: 0;
+    color: #fff;
+    text-align: center;
+  }
+  header {
+    background: rgba(0,0,0,0.3);
+    padding: 15px;
+    font-size: 1.5rem;
+    font-weight: 600;
+  }
+  .container {
+    max-width: 700px;
+    margin: 40px auto;
+    background: rgba(255,255,255,0.1);
+    padding: 30px;
+    border-radius: 20px;
+    backdrop-filter: blur(5px);
+  }
+  .question { font-size: 1.2rem; margin-bottom: 20px; }
+  .options button {
+    display: block;
+    width: 100%;
+    margin: 10px 0;
+    padding: 12px;
+    font-size: 1rem;
+    border: none;
+    border-radius: 12px;
+    cursor: pointer;
+    font-weight: bold;
+    background: #00c6ff;
+    color: #fff;
+    transition: transform 0.2s, background 0.3s;
+  }
+  .options button:hover { background: #0072ff; transform: scale(1.05); }
+  .result { font-size: 1.2rem; margin-top: 20px; color: gold; }
+  .back-btn {
+    margin-top: 20px;
+    padding: 10px 20px;
+    font-size: 1rem;
+    border: none;
+    border-radius: 12px;
+    background: #ff6a00;
+    color: #fff;
+    cursor: pointer;
+    font-weight: bold;
+    transition: transform 0.2s, background 0.3s;
+  }
+  .back-btn:hover { background: #ff914d; transform: scale(1.05); }
+</style>
+</head>
+<body>
+
+<header>⚡ Electrical Circuits Quiz - Level 2</header>
+
+<div class="container">
+  <div id="quiz">
+    <div class="question" id="question"></div>
+    <div class="options" id="options"></div>
+  </div>
+  <div class="result" id="result"></div>
+  <button class="back-btn" onclick="window.location.href='dashboard.html'">← Back to Dashboard</button>
+</div>
+
+<script>
+const questionBank = [
+  {q:"What is Ohm's Law?", options:["V=IR","P=IV","E=MC²","F=ma"], answer:0},
+  {q:"Unit of Resistance?", options:["Ohm","Volt","Ampere","Watt"], answer:0},
+  {q:"Unit of Current?", options:["Volt","Ampere","Ohm","Coulomb"], answer:1},
+  {q:"A series circuit has:", options:["Same current","Same voltage","Both same","None"], answer:0},
+  {q:"A parallel circuit has:", options:["Same voltage","Same current","Both same","None"], answer:0},
+  {q:"Kirchhoff's Voltage Law states:", options:["Sum of currents =0","Sum of voltages in a loop=0","P=VI","V=IR"], answer:1},
+  {q:"Kirchhoff's Current Law states:", options:["Sum of voltages=0","Sum of currents=0","V=IR","P=IV"], answer:1},
+  {q:"Capacitor stores:", options:["Current","Charge","Voltage","Resistance"], answer:1},
+  {q:"Inductor stores:", options:["Voltage","Current","Magnetic energy","Charge"], answer:2},
+  {q:"Power in DC circuit is:", options:["P=VI","P=I/V","P=V/I","P=V+I"], answer:0},
+  {q:"Which is a passive component?", options:["Transistor","Diode","Resistor","IC"], answer:2},
+  {q:"AC voltage frequency in India?", options:["50Hz","60Hz","100Hz","25Hz"], answer:0},
+  {q:"Thevenin’s theorem is used to:", options:["Simplify circuit","Measure current","Calculate resistance","None"], answer:0},
+  {q:"Unit of Capacitance?", options:["Farad","Henry","Ohm","Ampere"], answer:0},
+  {q:"Unit of Inductance?", options:["Farad","Henry","Volt","Ohm"], answer:1}
+];
+
+// Select 10 random questions each visit
+let quizQuestions = questionBank.sort(()=>0.5-Math.random()).slice(0,10);
+let current = 0, score = 0;
+
+const questionElem = document.getElementById("question");
+const optionsElem = document.getElementById("options");
+const resultElem = document.getElementById("result");
+
+function showQuestion(){
+  if(current >= quizQuestions.length){
+    resultElem.textContent = `🏆 Quiz Complete! You scored ${score}/${quizQuestions.length}`;
+    // Update XP, streak, badge
+    let xp = parseInt(localStorage.getItem("xp"))||0;
+    let streak = parseInt(localStorage.getItem("streak"))||0;
+    let badges = JSON.parse(localStorage.getItem("badges")||"[]");
+    xp += score*10;
+    streak +=1;
+    if(!badges.includes("BEEE Level 2")) badges.push("BEEE Level 2");
+    localStorage.setItem("xp", xp);
+    localStorage.setItem("streak", streak);
+    localStorage.setItem("badges", JSON.stringify(badges));
+    document.getElementById("quiz").style.display="none";
+    return;
+  }
+  const q = quizQuestions[current];
+  questionElem.textContent = `Q${current+1}: ${q.q}`;
+  optionsElem.innerHTML = "";
+  q.options.forEach((opt,i)=>{
+    const btn = document.createElement("button");
+    btn.textContent = opt;
+    btn.onclick = ()=>checkAnswer(i);
+    optionsElem.appendChild(btn);
+  });
+}
+
+function checkAnswer(selected){
+  if(selected === quizQuestions[current].answer) score++;
+  current++;
+  showQuestion();
+}
+
+// Initialize
+showQuestion();
+</script>
+
+</body>
+</html>

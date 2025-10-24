@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Digital Electronics & Measuring Quiz</title>
+<style>
+  body {
+    font-family: "Poppins", sans-serif;
+    background: linear-gradient(135deg, #0b0033, #1a004d, #330066);
+    color: #fff;
+    text-align: center;
+    margin: 0;
+    padding: 0;
+  }
+
+  header {
+    background: rgba(0,0,0,0.6);
+    padding: 20px;
+    font-size: 1.8rem;
+    font-weight: 600;
+    box-shadow: 0 4px 10px rgba(0,0,0,0.4);
+  }
+
+  .container {
+    max-width: 750px;
+    margin: 40px auto;
+    background: rgba(255,255,255,0.1);
+    padding: 35px;
+    border-radius: 20px;
+    box-shadow: 0 8px 30px rgba(0,0,0,0.5);
+    backdrop-filter: blur(10px);
+  }
+
+  h2 {
+    color: #00ffff;
+    text-shadow: 0 0 12px #00ffff;
+  }
+
+  .question { font-size: 1.1rem; margin: 20px 0; }
+
+  .option {
+    display: block;
+    background: rgba(255,255,255,0.2);
+    color: #fff;
+    border: none;
+    border-radius: 10px;
+    margin: 10px auto;
+    padding: 12px;
+    width: 80%;
+    cursor: pointer;
+    font-weight: 500;
+    transition: 0.3s;
+  }
+
+  .option:hover { background: #00ffff; color: #000; }
+
+  .hidden { display: none; }
+
+  .btn {
+    background: linear-gradient(90deg, #ff512f, #dd2476);
+    color: white;
+    padding: 12px 25px;
+    border: none;
+    border-radius: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    margin-top: 25px;
+    transition: 0.3s;
+  }
+
+  .btn:hover { transform: scale(1.05); background: #00ffff; color: #000; }
+
+  .result { font-size: 1.2rem; font-weight: 600; margin-top: 20px; }
+
+  .badge {
+    background: gold;
+    color: black;
+    font-weight: 700;
+    padding: 8px 15px;
+    border-radius: 12px;
+    margin-top: 15px;
+    display: inline-block;
+  }
+
+  .golden-badge {
+    background: linear-gradient(45deg, gold, orange, gold);
+    color: #111;
+    font-size: 1.3rem;
+    padding: 12px 20px;
+    border-radius: 15px;
+    animation: glow 1.2s infinite alternate;
+  }
+
+  @keyframes glow {
+    from { box-shadow: 0 0 10px gold; }
+    to { box-shadow: 0 0 25px orange; }
+  }
+</style>
+</head>
+<body>
+<header>⚡ Digital Electronics & Measuring Quiz</header>
+
+<div class="container">
+  <h2 id="stage-title">Stage 1: Easy</h2>
+
+  <div id="quiz">
+    <div id="question-container">
+      <div id="question" class="question"></div>
+      <div id="options"></div>
+    </div>
+    <button id="next-btn" class="btn hidden" onclick="nextQuestion()">Next</button>
+  </div>
+
+  <div id="result-container" class="hidden">
+    <h2>🎯 Stage Complete!</h2>
+    <p class="result" id="score"></p>
+    <div id="badge"></div>
+    <button id="next-stage-btn" class="btn" onclick="goToNextStage()">Next Stage →</button>
+    <button id="retry-btn" class="btn hidden" onclick="retryStage()">↻ Retry Stage</button>
+  </div>
+</div>
+
+<script>
+// Questions bank
+const allQuestions = {
+  easy: [
+    {q:"Which logic gate gives HIGH output when both inputs are HIGH?", o:["OR","AND","XOR","NOR"], a:"AND"},
+    {q:"Binary number 1010 equals decimal?", o:["10","12","8","11"], a:"10"},
+    {q:"A flip-flop stores?", o:["One bit","Two bits","Four bits","Eight bits"], a:"One bit"},
+    {q:"What is a multiplexer used for?", o:["Combine signals","Switching","Amplify","Oscillate"], a:"Combine signals"},
+    {q:"Full adder has how many inputs?", o:["2","3","4","5"], a:"3"},
+    {q:"Logic gate that inverts input?", o:["AND","OR","NOT","XOR"], a:"NOT"},
+    {q:"De Morgan's theorem involves?", o:["AND & OR","Only AND","Only OR","XOR"], a:"AND & OR"},
+    {q:"Digital signals are?", o:["Continuous","Discrete","Analog","Variable"], a:"Discrete"},
+    {q:"RS flip-flop can be set/reset by?", o:["Clock","Inputs","Power","Output"], a:"Inputs"},
+    {q:"Logic 1 represents?", o:["0V","5V","10V","12V"], a:"5V"}
+  ],
+  medium: [
+    {q:"JK flip-flop overcomes?", o:["Races","Delays","Oscillation","Noise"], a:"Races"},
+    {q:"The output of a half adder is?", o:["Sum & Carry","Only Sum","Only Carry","None"], a:"Sum & Carry"},
+    {q:"Digital IC family TTL stands for?", o:["Transistor-Transistor Logic","Tri-T Logic","Two Terminal Logic","True Transistor Logic"], a:"Transistor-Transistor Logic"},
+    {q:"A D flip-flop stores data on?", o:["Rising edge","Falling edge","Both edges","None"], a:"Rising edge"},
+    {q:"Which counter is asynchronous?", o:["Ripple counter","Synchronous counter","Decade counter","Up/Down counter"], a:"Ripple counter"},
+    {q:"Binary 1111 + 0001 equals?", o:["10000","1111","1110","0001"], a:"10000"},
+    {q:"Tri-state buffer can?", o:["Pass","Block","Both","Invert"], a:"Both"},
+    {q:"Logic NOR gate is universal?", o:["Yes","No","Sometimes","Depends"], a:"Yes"},
+    {q:"Encoder converts?", o:["Parallel to serial","Serial to parallel","Analog to digital","Digital to analog"], a:"Parallel to serial"},
+    {q:"Decoder converts?", o:["Serial to parallel","Parallel to serial","Analog to digital","Digital to analog"], a:"Parallel to serial"}
+  ],
+  hard: [
+    {q:"Maximum frequency of TTL ICs is?", o:["1MHz","10MHz","100MHz","1GHz"], a:"10MHz"},
+    {q:"C-MOS ICs consume?", o:["High power","Low power","Medium","Depends"], a:"Low power"},
+    {q:"Master-slave flip-flop prevents?", o:["Races","Delays","Oscillation","Noise"], a:"Races"},
+    {q:"Which counter counts in both directions?", o:["Up","Down","Up/Down","Decade"], a:"Up/Down"},
+    {q:"The setup time of flip-flop is?", o:["Time before clock","Time after clock","None","Both"], a:"Time before clock"},
+    {q:"Multiplexer selects based on?", o:["Select lines","Data lines","Inputs","Outputs"], a:"Select lines"},
+    {q:"A Schmitt trigger is used for?", o:["Noise elimination","Amplification","Rectification","Clock"], a:"Noise elimination"},
+    {q:"A shift register shifts data by?", o:["1 bit","2 bits","4 bits","8 bits"], a:"1 bit"},
+    {q:"Binary weighted DAC uses?", o:["Resistors","Capacitors","Inductors","Diodes"], a:"Resistors"}
+  ]
+};
+
+// Quiz state
+let stage = "easy";
+let currentQuestions = [];
+let index = 0;
+let score = 0;
+
+// DOM elements
+const questionElem = document.getElementById("question");
+const optionsElem = document.getElementById("options");
+const nextBtn = document.getElementById("next-btn");
+const quiz = document.getElementById("quiz");
+const result = document.getElementById("result-container");
+const scoreElem = document.getElementById("score");
+const badgeElem = document.getElementById("badge");
+const nextStageBtn = document.getElementById("next-stage-btn");
+const retryBtn = document.getElementById("retry-btn");
+const stageTitle = document.getElementById("stage-title");
+
+// Functions
+function startStage() {
+  currentQuestions = shuffle([...allQuestions[stage]]).slice(0,10);
+  index = 0; score = 0;
+  result.classList.add("hidden"); quiz.classList.remove("hidden");
+  nextBtn.classList.add("hidden");
+  stageTitle.textContent = `Stage: ${stage.charAt(0).toUpperCase()+stage.slice(1)}`;
+  loadQuestion();
+}
+
+function loadQuestion() {
+  const q = currentQuestions[index];
+  questionElem.textContent = q.q;
+  optionsElem.innerHTML = "";
+  q.o.forEach(opt => {
+    const btn = document.createElement("button");
+    btn.textContent = opt;
+    btn.classList.add("option");
+    btn.onclick = () => checkAnswer(opt);
+    optionsElem.appendChild(btn);
+  });
+}
+
+function checkAnswer(selected) {
+  const correct = currentQuestions[index].a;
+  document.querySelectorAll(".option").forEach(o => {
+    o.disabled = true;
+    if(o.textContent===correct)o.style.background="#16a34a";
+    else if(o.textContent===selected)o.style.background="#dc2626";
+  });
+  if(selected===correct)score++;
+  nextBtn.classList.remove("hidden");
+}
+
+function nextQuestion() {
+  index++;
+  if(index<currentQuestions.length){
+    nextBtn.classList.add("hidden");
+    loadQuestion();
+  } else showResult();
+}
+
+function showResult() {
+  quiz.classList.add("hidden");
+  result.classList.remove("hidden");
+  scoreElem.textContent = `You scored ${score} / 10`;
+  if(score>=7){
+    badgeElem.innerHTML = `<span class="badge">🏅 ${stage.toUpperCase()} Stage Cleared!</span>`;
+    retryBtn.classList.add("hidden");
+    nextStageBtn.classList.remove("hidden");
+    if(stage==="hard"){
+      nextStageBtn.classList.add("hidden");
+      badgeElem.innerHTML=`<span class="golden-badge">🏆 Golden Badge Earned!</span>`;
+    }
+  } else {
+    badgeElem.innerHTML=`<span class="badge" style="background:red;color:white;">❌ Score below 7! Retry required.</span>`;
+    nextStageBtn.classList.add("hidden"); retryBtn.classList.remove("hidden");
+  }
+}
+
+function goToNextStage(){
+  if(stage==="easy")stage="medium";
+  else if(stage==="medium")stage="hard";
+  startStage();
+}
+
+function retryStage(){ startStage(); }
+
+function shuffle(arr){ return arr.sort(()=>Math.random()-0.5); }
+
+startStage();
+</script>
+</body>
+</html>

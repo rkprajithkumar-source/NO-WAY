@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Student Quest Dashboard</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: "Poppins", sans-serif;
+      background: linear-gradient(135deg, #6a11cb 0%, #2575fc 100%);
+      color: #fff;
+    }
+
+    header {
+      background: rgba(0,0,0,0.2);
+      padding: 15px 25px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      backdrop-filter: blur(10px);
+      box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+    }
+    header h1 {
+      margin: 0;
+      font-size: 1.8rem;
+      text-shadow: 1px 1px 4px #000;
+    }
+    .stats {
+      display: flex;
+      gap: 15px;
+      font-size: 1rem;
+    }
+
+    .dashboard {
+      max-width: 950px;
+      margin: 40px auto;
+      padding: 20px;
+    }
+
+    .welcome {
+      text-align: center;
+      margin-bottom: 30px;
+      background: rgba(255,255,255,0.1);
+      padding: 20px;
+      border-radius: 20px;
+      backdrop-filter: blur(5px);
+      box-shadow: 0 4px 20px rgba(0,0,0,0.3);
+    }
+    .welcome h2 { font-size: 2rem; margin-bottom: 10px; text-shadow: 1px 1px 3px #000; }
+
+    .progress-section {
+      display: flex;
+      justify-content: space-around;
+      flex-wrap: wrap;
+      margin-bottom: 30px;
+      gap: 20px;
+    }
+
+    .progress-card {
+      background: rgba(255,255,255,0.15);
+      width: 220px;
+      text-align: center;
+      padding: 25px;
+      border-radius: 20px;
+      box-shadow: 0 5px 20px rgba(0,0,0,0.3);
+      transition: transform 0.3s, background 0.3s;
+    }
+    .progress-card:hover {
+      transform: translateY(-5px);
+      background: rgba(255,255,255,0.25);
+    }
+
+    .progress-ring {
+      width: 130px;
+      height: 130px;
+      border-radius: 50%;
+      background: conic-gradient(#ff6a00 var(--percent), #d1d5db 0deg);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 0 auto 10px;
+      font-weight: bold;
+      color: #111;
+      font-size: 1.1rem;
+    }
+
+    .lessons-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 20px;
+      margin-bottom: 30px;
+    }
+
+    .lesson-card {
+      background: rgba(255,255,255,0.15);
+      padding: 20px;
+      border-radius: 20px;
+      text-align: center;
+      box-shadow: 0 5px 20px rgba(0,0,0,0.3);
+      transition: transform 0.3s, background 0.3s;
+    }
+    .lesson-card:hover {
+      transform: translateY(-5px);
+      background: rgba(255,255,255,0.25);
+    }
+    .lesson-card p { font-weight: 500; font-size: 1rem; margin-bottom: 15px; }
+    .start-btn {
+      background: #ff6a00;
+      color: white;
+      border: none;
+      padding: 10px 20px;
+      border-radius: 15px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.3s, transform 0.2s;
+    }
+    .start-btn:hover {
+      background: #ff914d;
+      transform: scale(1.05);
+    }
+
+    .test-section {
+      margin-top: 40px;
+      background: rgba(255,255,255,0.15);
+      padding: 25px;
+      border-radius: 20px;
+      text-align: center;
+      box-shadow: 0 5px 20px rgba(0,0,0,0.3);
+    }
+    .test-btn {
+      background: #00c6ff;
+      color: white;
+      border: none;
+      padding: 12px 25px;
+      border-radius: 15px;
+      cursor: pointer;
+      font-weight: 600;
+      margin: 10px;
+      transition: transform 0.2s, background 0.3s;
+    }
+    .test-btn:hover {
+      background: #0072ff;
+      transform: scale(1.05);
+    }
+
+    .badges {
+      margin-top: 40px;
+      background: rgba(255,255,255,0.15);
+      border-radius: 20px;
+      padding: 20px;
+      border: 1px solid #fff3cd;
+      text-align: center;
+    }
+    .badge {
+      display: inline-block;
+      background: #ffd700;
+      color: #111;
+      padding: 7px 15px;
+      border-radius: 12px;
+      margin: 5px;
+      font-weight: bold;
+      font-size: 0.95rem;
+    }
+
+    /* Subject selection */
+    .subject-container {
+      display: none;
+      max-width: 700px;
+      margin: 60px auto;
+      background: rgba(255,255,255,0.15);
+      padding: 30px;
+      border-radius: 20px;
+      box-shadow: 0 5px 20px rgba(0,0,0,0.3);
+      text-align: center;
+    }
+    .subjects-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 20px;
+      margin-bottom: 20px;
+    }
+    .subject-btn {
+      background: #00c6ff;
+      border: none;
+      border-radius: 15px;
+      padding: 20px;
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 1.1rem;
+      transition: transform 0.2s, background 0.3s;
+      color: #fff;
+    }
+    .subject-btn:hover {
+      background: #0072ff;
+      transform: scale(1.05);
+    }
+
+    footer {
+      text-align: center;
+      margin-top: 50px;
+      color: #fff;
+      font-size: 0.9rem;
+      text-shadow: 1px 1px 2px #000;
+    }
+  </style>
+</head>
+
+<body>
+  <header>
+    <h1>🎓 Student Quest</h1>
+    <div class="stats">
+      <span>🔥 Streak: <span id="streak">0</span></span>
+      <span>⭐ XP: <span id="xp">0</span></span>
+    </div>
+  </header>
+
+  <!-- Dashboard -->
+  <section class="dashboard" id="dashboard-section">
+    <div class="welcome">
+      <h2>Welcome back!</h2>
+      <p>Level up daily and earn badges 🎖</p>
+    </div>
+
+    <div class="progress-section">
+      <div class="progress-card">
+        <div class="progress-ring" id="xp-ring" style="--percent:0deg;">0 XP</div>
+        <p>Total XP</p>
+      </div>
+      <div class="progress-card">
+        <div class="progress-ring" id="streak-ring" style="--percent:0deg;">0🔥</div>
+        <p>Streak</p>
+      </div>
+    </div>
+
+    <h3>🧠 Lessons</h3>
+    <div class="lessons-grid">
+      <div class="lesson-card">
+        <p>Master determinants, inverses & transformations.</p>
+        <button class="start-btn" onclick="startLesson('Matrices')">Start Lesson</button>
+      </div>
+      <div class="lesson-card">
+        <p>Practice derivatives & integrals like a pro.</p>
+        <button class="start-btn" onclick="startLesson('Calculus')">Start Lesson</button>
+      </div>
+    </div>
+
+    <div class="test-section">
+      <h3>🧾 Take a Test</h3>
+      <p>Challenge yourself and unlock badges!</p>
+      <button class="test-btn" onclick="openSubjects()">Take Test</button>
+    </div>
+
+    <div class="badges">
+      <h3>🏅 Badges</h3>
+      <div id="badges"></div>
+    </div>
+  </section>
+
+  <!-- Subject Selection -->
+  <section id="subject-section" class="subject-container">
+    <h2>Select a Subject</h2>
+    <div class="subjects-grid">
+      <button class="subject-btn" onclick="goToSubject('maths.html')">➗ Mathematics</button>
+      <button class="subject-btn" onclick="goToSubject('physics.html')">⚛ Physics</button>
+      <button class="subject-btn" onclick="goToSubject('engineeringmechanics.html')">⚙ Engineering Mechanics</button>
+      <button class="subject-btn" onclick="goToSubject('BEEE Sub.html')">🔌 Electrical & Electronics</button>
+    </div>
+    <button class="start-btn" onclick="backToDashboard()">← Back</button>
+  </section>
+
+  <footer>
+    <p>Keep your streak strong 💪 — One subject daily!</p>
+  </footer>
+
+  <script>
+    let xp = parseInt(localStorage.getItem("xp")) || 0;
+    let streak = parseInt(localStorage.getItem("streak")) || 0;
+    let badges = JSON.parse(localStorage.getItem("badges") || "[]");
+
+    const xpElem = document.getElementById("xp");
+    const streakElem = document.getElementById("streak");
+    const xpRing = document.getElementById("xp-ring");
+    const streakRing = document.getElementById("streak-ring");
+    const badgeDiv = document.getElementById("badges");
+
+    function updateDashboard() {
+      xpElem.textContent = xp;
+      streakElem.textContent = streak;
+      badgeDiv.innerHTML = badges.map(b => `<span class='badge'>${b}</span>`).join("");
+      xpRing.style.setProperty("--percent", Math.min((xp % 100) / 100 * 360, 360) + "deg");
+      streakRing.style.setProperty("--percent", Math.min(streak / 10 * 36, 360) + "deg");
+      xpRing.textContent = `${xp} XP`;
+      streakRing.textContent = `${streak}🔥`;
+    }
+
+    function startLesson(topic) {
+      alert(`🎯 Starting ${topic} lesson...`);
+    }
+
+    function openSubjects() {
+      document.getElementById("dashboard-section").style.display = "none";
+      document.getElementById("subject-section").style.display = "block";
+    }
+
+    function goToSubject(page) {
+      window.location.href = page;
+    }
+
+    function backToDashboard() {
+      document.getElementById("subject-section").style.display = "none";
+      document.getElementById("dashboard-section").style.display = "block";
+    }
+
+    updateDashboard();
+  </script>
+</body>
+</html>

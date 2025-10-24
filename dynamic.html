@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Dynamics of Particles</title>
+<style>
+  body {
+    font-family: "Poppins", sans-serif;
+    background: linear-gradient(135deg, #141E30, #243B55);
+    color: #fff;
+    margin: 0;
+    padding: 0;
+    text-align: center;
+  }
+
+  header {
+    background: rgba(255,255,255,0.1);
+    padding: 20px;
+    font-size: 1.8rem;
+    font-weight: bold;
+    letter-spacing: 1px;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.3);
+  }
+
+  .container {
+    max-width: 750px;
+    margin: 40px auto;
+    background: rgba(255,255,255,0.1);
+    padding: 25px;
+    border-radius: 15px;
+    box-shadow: 0 6px 25px rgba(0,0,0,0.4);
+  }
+
+  .btn {
+    background: #00b4d8;
+    color: white;
+    padding: 12px 20px;
+    border: none;
+    border-radius: 12px;
+    margin: 10px;
+    font-size: 1rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.3s;
+  }
+
+  .btn:hover { background: #0096c7; transform: scale(1.05); }
+
+  .option {
+    background: rgba(255,255,255,0.2);
+    border: none;
+    border-radius: 10px;
+    color: #fff;
+    padding: 10px;
+    margin: 8px;
+    width: 80%;
+    cursor: pointer;
+    font-size: 1rem;
+    transition: 0.3s;
+  }
+
+  .option:hover { background: rgba(255,255,255,0.35); }
+
+  .hidden { display: none; }
+
+  .badge {
+    background: gold;
+    color: black;
+    padding: 10px 20px;
+    border-radius: 15px;
+    font-weight: bold;
+    font-size: 1.2rem;
+    animation: shine 1s infinite alternate;
+  }
+
+  @keyframes shine {
+    from { box-shadow: 0 0 10px gold; }
+    to { box-shadow: 0 0 25px gold; }
+  }
+
+  .encourage {
+    font-size: 1.3rem;
+    color: #00ffcc;
+    animation: pulse 1.5s infinite;
+  }
+
+  @keyframes pulse {
+    0% { transform: scale(1); opacity: 1; }
+    50% { transform: scale(1.1); opacity: 0.8; }
+    100% { transform: scale(1); opacity: 1; }
+  }
+</style>
+</head>
+<body>
+
+<header>⚙️ Engineering Mechanics - Dynamics of Particles</header>
+
+<div class="container">
+  <h2 id="level-title">Level 1: Easy</h2>
+  <p id="question"></p>
+  <div id="options"></div>
+  <button id="next-btn" class="btn hidden" onclick="nextQuestion()">Next</button>
+
+  <div id="result" class="hidden">
+    <h3 id="score"></h3>
+    <p id="encourage-text" class="encourage hidden"></p>
+    <button class="btn" id="retry-btn" onclick="retry()">🔁 Retry</button>
+    <button class="btn" id="next-level-btn" onclick="nextLevel()">➡ Next Level</button>
+    <div id="badge" class="hidden"></div>
+  </div>
+</div>
+
+<script>
+  const levels = ["Easy", "Medium", "Hard"];
+  let currentLevel = 0;
+  let currentQuestion = 0;
+  let score = 0;
+
+  const questionElem = document.getElementById("question");
+  const optionsElem = document.getElementById("options");
+  const nextBtn = document.getElementById("next-btn");
+  const resultElem = document.getElementById("result");
+  const scoreElem = document.getElementById("score");
+  const retryBtn = document.getElementById("retry-btn");
+  const nextLevelBtn = document.getElementById("next-level-btn");
+  const badgeElem = document.getElementById("badge");
+  const encourageText = document.getElementById("encourage-text");
+
+  const questionBank = {
+    Easy: [
+      { q: "Which law describes the motion of a particle?", o: ["Newton's Laws", "Ohm’s Law", "Hooke’s Law", "Coulomb’s Law"], a: "Newton's Laws" },
+      { q: "Acceleration is the rate of change of:", o: ["Velocity", "Distance", "Time", "Energy"], a: "Velocity" },
+      { q: "The unit of force is:", o: ["Joule", "Newton", "Watt", "Pascal"], a: "Newton" },
+      { q: "If velocity is constant, acceleration is:", o: ["Zero", "One", "Negative", "Constant"], a: "Zero" },
+      { q: "Displacement is a:", o: ["Vector quantity", "Scalar quantity", "Tensor", "Dimensionless"], a: "Vector quantity" },
+      { q: "1 Newton equals:", o: ["1 kg·m/s²", "1 kg/s²", "1 J/m", "1 N/m"], a: "1 kg·m/s²" },
+      { q: "The slope of velocity-time graph gives:", o: ["Acceleration", "Force", "Displacement", "Momentum"], a: "Acceleration" },
+      { q: "When net force is zero, motion is:", o: ["Uniform", "Accelerated", "Vibratory", "Rotational"], a: "Uniform" },
+      { q: "Kinetic energy formula is:", o: ["½mv²", "mv²", "mgh", "F×d"], a: "½mv²" },
+      { q: "Work done = ?", o: ["Force × Displacement", "Mass × Acceleration", "Power × Time", "Energy × Time"], a: "Force × Displacement" }
+    ],
+    Medium: [
+      { q: "Newton’s second law relates:", o: ["Force & acceleration", "Force & velocity", "Work & energy", "Mass & distance"], a: "Force & acceleration" },
+      { q: "Projectile motion path is:", o: ["Parabolic", "Circular", "Rectilinear", "Elliptical"], a: "Parabolic" },
+      { q: "Momentum is defined as:", o: ["m×v", "m/v", "v/m", "v²/m"], a: "m×v" },
+      { q: "Centripetal acceleration acts:", o: ["Toward center", "Away from center", "Parallel", "Perpendicular"], a: "Toward center" },
+      { q: "If F = ma, then a = ?", o: ["F/m", "m/F", "F×m", "F²/m"], a: "F/m" },
+      { q: "Energy of motion is:", o: ["Kinetic", "Potential", "Thermal", "Elastic"], a: "Kinetic" },
+      { q: "Angular velocity unit is:", o: ["rad/s", "m/s", "Hz", "deg"], a: "rad/s" },
+      { q: "Impulse equals change in:", o: ["Momentum", "Energy", "Acceleration", "Force"], a: "Momentum" },
+      { q: "Moment of momentum is called:", o: ["Angular momentum", "Torque", "Inertia", "Power"], a: "Angular momentum" },
+      { q: "Equations of motion are valid for:", o: ["Constant acceleration", "Variable acceleration", "Random motion", "Rotational motion"], a: "Constant acceleration" }
+    ],
+    Hard: [
+      { q: "Work-energy theorem states:", o: ["Work = ΔKinetic Energy", "Work = Force × Velocity", "Power = Work/time", "Work = ΔMomentum"], a: "Work = ΔKinetic Energy" },
+      { q: "The centripetal force on a particle is directed:", o: ["Toward center", "Opposite to velocity", "Perpendicular to axis", "Away from center"], a: "Toward center" },
+      { q: "Angular momentum (L) equals:", o: ["Iω", "I/ω", "m×v", "m/ω"], a: "Iω" },
+      { q: "In uniform circular motion, speed is:", o: ["Constant", "Zero", "Variable", "Negative"], a: "Constant" },
+      { q: "Power is rate of change of:", o: ["Work", "Energy", "Force", "Velocity"], a: "Work" },
+      { q: "A body under free fall has:", o: ["Constant acceleration", "Zero force", "Decreasing velocity", "Increasing mass"], a: "Constant acceleration" },
+      { q: "When no external force acts, total momentum is:", o: ["Constant", "Zero", "Maximum", "Decreasing"], a: "Constant" },
+      { q: "Equation of motion under gravity: s =", o: ["ut + ½gt²", "ut + gt²", "u² + 2as", "v² - u²"], a: "ut + ½gt²" },
+      { q: "For perfectly elastic collision, KE is:", o: ["Conserved", "Lost", "Increased", "Zero"], a: "Conserved" },
+      { q: "Power = ?", o: ["Work/time", "Force/time", "Energy × Time", "Work × Distance"], a: "Work/time" }
+    ]
+  };
+
+  let questions = [];
+
+  function startLevel() {
+    const level = levels[currentLevel];
+    document.getElementById("level-title").textContent = `Level ${currentLevel + 1}: ${level}`;
+    questions = questionBank[level].sort(() => Math.random() - 0.5);
+    currentQuestion = 0;
+    score = 0;
+    resultElem.classList.add("hidden");
+    nextBtn.classList.add("hidden");
+    encourageText.classList.add("hidden");
+    loadQuestion();
+  }
+
+  function loadQuestion() {
+    const q = questions[currentQuestion];
+    questionElem.textContent = q.q;
+    optionsElem.innerHTML = "";
+    q.o.forEach(opt => {
+      const btn = document.createElement("button");
+      btn.textContent = opt;
+      btn.classList.add("option");
+      btn.onclick = () => checkAnswer(opt);
+      optionsElem.appendChild(btn);
+    });
+  }
+
+  function checkAnswer(selected) {
+    const correct = questions[currentQuestion].a;
+    const options = document.querySelectorAll(".option");
+    options.forEach(opt => {
+      opt.disabled = true;
+      if (opt.textContent === correct) opt.style.background = "#16a34a";
+      else if (opt.textContent === selected) opt.style.background = "#dc2626";
+    });
+    if (selected === correct) score++;
+    nextBtn.classList.remove("hidden");
+  }
+
+  function nextQuestion() {
+    currentQuestion++;
+    if (currentQuestion < questions.length) {
+      nextBtn.classList.add("hidden");
+      loadQuestion();
+    } else showResult();
+  }
+
+  function showResult() {
+    questionElem.textContent = "";
+    optionsElem.innerHTML = "";
+    nextBtn.classList.add("hidden");
+    resultElem.classList.remove("hidden");
+    scoreElem.textContent = `You scored ${score} / ${questions.length}`;
+    if (score < 7) {
+      encourageText.textContent = "😕 Try again! You can do it!";
+      encourageText.classList.remove("hidden");
+      retryBtn.classList.remove("hidden");
+      nextLevelBtn.classList.add("hidden");
+    } else {
+      encourageText.textContent = "🎉 Great job! You're ready for the next challenge!";
+      encourageText.classList.remove("hidden");
+      retryBtn.classList.add("hidden");
+      nextLevelBtn.classList.remove("hidden");
+    }
+  }
+
+  function retry() { startLevel(); }
+
+  function nextLevel() {
+    currentLevel++;
+    if (currentLevel < levels.length) startLevel();
+    else {
+      document.querySelector(".container").innerHTML = `
+        <h2>🏆 Congratulations!</h2>
+        <p>You have completed all 3 levels of <strong>Dynamics of Particles</strong>!</p>
+        <div class='badge'>🥇 Golden Badge Earned!</div>
+        <p class='encourage'>✨ Keep it up, future engineer!</p>
+      `;
+    }
+  }
+
+  startLevel();
+</script>
+</body>
+</html>

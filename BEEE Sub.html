@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BEEE Topics | Student Quest</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: "Poppins", sans-serif;
+      background: #f0f4ff;
+      color: #333;
+    }
+
+    header {
+      background: #4f46e5;
+      color: white;
+      padding: 15px 25px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      box-shadow: 0 3px 10px rgba(0,0,0,0.1);
+    }
+    header h1 { margin: 0; font-size: 1.4rem; }
+
+    .container {
+      max-width: 700px;
+      margin: 40px auto;
+      background: white;
+      padding: 25px;
+      border-radius: 16px;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+      text-align: center;
+    }
+
+    h2 {
+      color: #4f46e5;
+      margin-bottom: 20px;
+    }
+
+    .topic-btn {
+      display: block;
+      width: 100%;
+      background: #4f46e5;
+      color: white;
+      padding: 12px;
+      margin: 10px 0;
+      border: none;
+      border-radius: 10px;
+      font-weight: 600;
+      font-size: 1rem;
+      cursor: pointer;
+      transition: background 0.3s;
+    }
+
+    .topic-btn:hover { background: #4338ca; }
+
+    .back-btn {
+      background: #f59e0b;
+      border: none;
+      padding: 10px 20px;
+      border-radius: 8px;
+      color: white;
+      font-weight: 600;
+      cursor: pointer;
+      margin-top: 20px;
+    }
+    .back-btn:hover { background: #d97706; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>🔌 BEEE Topics</h1>
+    <div>
+      <span>⭐ XP: <span id="xp">0</span></span> &nbsp;
+      <span>🔥 Streak: <span id="streak">0</span></span>
+    </div>
+  </header>
+
+  <div class="container">
+    <h2>Basics of Electrical and Electronics Engineering</h2>
+
+    <!-- Topic Buttons -->
+    <button class="topic-btn" onclick="goTo('circuit.html')">1️⃣ Electrical Circuits</button>
+    <button class="topic-btn" onclick="goTo('machines.html')">2️⃣ Electrical Machines</button>
+    <button class="topic-btn" onclick="goTo('safety.html')">3️⃣ Wiring, Grounding & Safety</button>
+    <button class="topic-btn" onclick="goTo('analog.html')">4️⃣ analog electronics</button>
+    <button class="topic-btn" onclick="goTo('digital.html')">5️⃣ Digital Electronics & Measuring</button>
+
+    <button class="back-btn" onclick="window.location.href='dashboard.Analog Electronicshtml'">⬅ Back</button>
+  </div>
+
+  <script>
+    // Load XP and streak
+    let xp = parseInt(localStorage.getItem("xp")) || 0;
+    let streak = parseInt(localStorage.getItem("streak")) || 0;
+    document.getElementById("xp").textContent = xp;
+    document.getElementById("streak").textContent = streak;
+
+    // Redirect function
+    function goTo(page) {
+      window.location.href = page;
+    }
+  </script>
+</body>
+</html>

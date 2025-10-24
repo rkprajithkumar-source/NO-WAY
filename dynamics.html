@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dynamics of Particles Quiz</title>
+  <style>
+    body {
+      font-family: "Poppins", sans-serif;
+      background: radial-gradient(circle at top left, #0f2027, #203a43, #2c5364);
+      color: #fff;
+      margin: 0;
+      padding: 0;
+      text-align: center;
+    }
+
+    header {
+      background: rgba(0,0,0,0.6);
+      padding: 20px;
+      font-size: 1.8rem;
+      font-weight: 600;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.4);
+      letter-spacing: 1px;
+    }
+
+    .container {
+      max-width: 750px;
+      margin: 40px auto;
+      background: rgba(255,255,255,0.1);
+      padding: 35px;
+      border-radius: 20px;
+      box-shadow: 0 4px 25px rgba(0,0,0,0.5);
+      backdrop-filter: blur(10px);
+    }
+
+    h2 {
+      color: #00d4ff;
+      margin-bottom: 20px;
+      text-shadow: 0 0 10px #00d4ff;
+    }
+
+    .question {
+      font-size: 1.1rem;
+      margin: 20px 0;
+    }
+
+    .option {
+      display: block;
+      background: rgba(255,255,255,0.2);
+      color: #fff;
+      border: none;
+      border-radius: 10px;
+      margin: 10px auto;
+      padding: 12px;
+      width: 80%;
+      cursor: pointer;
+      font-weight: 500;
+      transition: 0.3s;
+    }
+
+    .option:hover { background: #00d4ff; color: black; }
+
+    .hidden { display: none; }
+
+    .btn {
+      background: linear-gradient(90deg, #00c6ff, #0072ff);
+      color: white;
+      padding: 12px 25px;
+      border: none;
+      border-radius: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      margin-top: 25px;
+      transition: 0.3s;
+    }
+
+    .btn:hover { transform: scale(1.05); background: #00d4ff; color: #111; }
+
+    .result {
+      font-size: 1.2rem;
+      font-weight: 600;
+      margin-top: 20px;
+    }
+
+    .badge {
+      background: gold;
+      color: black;
+      font-weight: 700;
+      padding: 8px 15px;
+      border-radius: 12px;
+      margin-top: 15px;
+      display: inline-block;
+    }
+
+    .golden-badge {
+      background: linear-gradient(45deg, gold, orange, gold);
+      color: #111;
+      font-size: 1.3rem;
+      padding: 12px 20px;
+      border-radius: 15px;
+      animation: glow 1.2s infinite alternate;
+    }
+
+    @keyframes glow {
+      from { box-shadow: 0 0 10px gold; }
+      to { box-shadow: 0 0 25px orange; }
+    }
+  </style>
+</head>
+<body>
+  <header>⚙️ Dynamics of Particles Quiz</header>
+
+  <div class="container">
+    <h2 id="stage-title">Stage 1: Easy</h2>
+
+    <div id="quiz">
+      <div id="question-container">
+        <div id="question" class="question"></div>
+        <div id="options"></div>
+      </div>
+      <button id="next-btn" class="btn hidden" onclick="nextQuestion()">Next</button>
+    </div>
+
+    <div id="result-container" class="hidden">
+      <h2>🎯 Stage Complete!</h2>
+      <p class="result" id="score"></p>
+      <div id="badge"></div>
+      <button id="next-stage-btn" class="btn" onclick="goToNextStage()">Next Stage →</button>
+      <button id="retry-btn" class="btn hidden" onclick="retryStage()">↻ Retry Stage</button>
+    </div>
+  </div>
+
+  <script>
+    const allQuestions = {
+      easy: [
+        { q: "What is dynamics?", o: ["Study of motion", "Study of forces causing motion", "Study of rest", "Study of fluids"], a: "Study of forces causing motion" },
+        { q: "Newton’s Second Law relates force to?", o: ["Velocity", "Acceleration", "Mass", "Energy"], a: "Acceleration" },
+        { q: "Momentum is defined as?", o: ["m/a", "m×v", "v/a", "F×t"], a: "m×v" },
+        { q: "The SI unit of force is?", o: ["Dyne", "Newton", "Joule", "Watt"], a: "Newton" },
+        { q: "Work done = ?", o: ["F×t", "F×d", "F/d", "m×a"], a: "F×d" },
+        { q: "Kinetic energy = ?", o: ["1/2 mv²", "mv", "mgh", "ma²"], a: "1/2 mv²" },
+        { q: "Potential energy = ?", o: ["mgh", "1/2 mv²", "F×t", "F×v"], a: "mgh" },
+        { q: "The motion under gravity neglects?", o: ["Air resistance", "Mass", "Force", "Acceleration"], a: "Air resistance" },
+        { q: "Which law states that every action has an equal and opposite reaction?", o: ["1st law", "2nd law", "3rd law", "Law of gravitation"], a: "3rd law" },
+        { q: "Acceleration is the rate of change of?", o: ["Velocity", "Displacement", "Force", "Energy"], a: "Velocity" }
+      ],
+      medium: [
+        { q: "If net force is zero, acceleration is?", o: ["Maximum", "Zero", "Constant", "Variable"], a: "Zero" },
+        { q: "Impulse is equal to change in?", o: ["Velocity", "Momentum", "Force", "Acceleration"], a: "Momentum" },
+        { q: "Work-energy theorem states?", o: ["Work = Kinetic Energy", "Work = ΔKE", "Work = Potential Energy", "Work = Force"], a: "Work = ΔKE" },
+        { q: "In projectile motion, horizontal acceleration is?", o: ["g", "Zero", "2g", "Variable"], a: "Zero" },
+        { q: "Angular velocity unit?", o: ["m/s", "rad/s", "deg", "Hz"], a: "rad/s" },
+        { q: "Torque = ?", o: ["F×r", "r×F", "F/r", "r/F"], a: "r×F" },
+        { q: "Moment of inertia depends on?", o: ["Mass", "Axis of rotation", "Distribution of mass", "All of these"], a: "All of these" },
+        { q: "The path of a projectile is called?", o: ["Circle", "Ellipse", "Parabola", "Hyperbola"], a: "Parabola" },
+        { q: "Centripetal force acts?", o: ["Away from center", "Toward center", "Tangentially", "Downward"], a: "Toward center" },
+        { q: "Energy cannot be created or destroyed — which law?", o: ["First law of motion", "Law of energy conservation", "Hooke's law", "Kepler’s law"], a: "Law of energy conservation" }
+      ],
+      hard: [
+        { q: "For a rotating body, kinetic energy is?", o: ["1/2 Iω²", "1/2 mv²", "mgh", "F×d"], a: "1/2 Iω²" },
+        { q: "The moment of inertia of a thin rod about its center is?", o: ["ml²/12", "ml²/3", "ml²/2", "ml²/6"], a: "ml²/12" },
+        { q: "Angular momentum L is equal to?", o: ["Iω", "mr²", "mv", "ω/r"], a: "Iω" },
+        { q: "The unit of angular momentum?", o: ["N·m", "kg·m²/s", "J", "W"], a: "kg·m²/s" },
+        { q: "The work done by centripetal force is?", o: ["Positive", "Negative", "Zero", "Variable"], a: "Zero" },
+        { q: "If angular velocity doubles, kinetic energy becomes?", o: ["Same", "Double", "Quadruple", "Half"], a: "Quadruple" },
+        { q: "Rotational analog of mass is?", o: ["Force", "Torque", "Moment of inertia", "Angular momentum"], a: "Moment of inertia" },
+        { q: "Coriolis force is seen in?", o: ["Stationary objects", "Moving frames", "Non-inertial frames", "Inertial frames"], a: "Non-inertial frames" },
+        { q: "For uniform circular motion, acceleration direction is?", o: ["Outward", "Tangential", "Inward", "Zero"], a: "Inward" },
+        { q: "The principle of conservation of angular momentum states?", o: ["L = constant", "F = ma", "p = mv", "KE = constant"], a: "L = constant" }
+      ]
+    };
+
+    let stage = "easy";
+    let currentQuestions = [];
+    let index = 0;
+    let score = 0;
+
+    const questionElem = document.getElementById("question");
+    const optionsElem = document.getElementById("options");
+    const nextBtn = document.getElementById("next-btn");
+    const quiz = document.getElementById("quiz");
+    const result = document.getElementById("result-container");
+    const scoreElem = document.getElementById("score");
+    const badgeElem = document.getElementById("badge");
+    const nextStageBtn = document.getElementById("next-stage-btn");
+    const retryBtn = document.getElementById("retry-btn");
+    const stageTitle = document.getElementById("stage-title");
+
+    function startStage() {
+      currentQuestions = shuffle([...allQuestions[stage]]).slice(0,10);
+      index = 0;
+      score = 0;
+      result.classList.add("hidden");
+      quiz.classList.remove("hidden");
+      nextBtn.classList.add("hidden");
+      loadQuestion();
+    }
+
+    function loadQuestion() {
+      const q = currentQuestions[index];
+      questionElem.textContent = q.q;
+      optionsElem.innerHTML = "";
+      q.o.forEach(opt => {
+        const btn = document.createElement("button");
+        btn.textContent = opt;
+        btn.classList.add("option");
+        btn.onclick = () => checkAnswer(opt);
+        optionsElem.appendChild(btn);
+      });
+    }
+
+    function checkAnswer(selected) {
+      const correct = currentQuestions[index].a;
+      const opts = document.querySelectorAll(".option");
+      opts.forEach(o => {
+        o.disabled = true;
+        if (o.textContent === correct) o.style.background = "#16a34a";
+        else if (o.textContent === selected) o.style.background = "#dc2626";
+      });
+      if (selected === correct) score++;
+      nextBtn.classList.remove("hidden");
+    }
+
+    function nextQuestion() {
+      index++;
+      if (index < currentQuestions.length) {
+        nextBtn.classList.add("hidden");
+        loadQuestion();
+      } else {
+        showResult();
+      }
+    }
+
+    function showResult() {
+      quiz.classList.add("hidden");
+      result.classList.remove("hidden");
+      scoreElem.textContent = `You scored ${score} / 10`;
+
+      if (score >= 7) {
+        badgeElem.innerHTML = `<span class='badge'>🏅 ${stage.toUpperCase()} Stage Cleared!</span>`;
+        retryBtn.classList.add("hidden");
+        nextStageBtn.classList.remove("hidden");
+        if (stage === "hard") {
+          nextStageBtn.classList.add("hidden");
+          badgeElem.innerHTML = `<span class='golden-badge'>🏆 Golden Badge Earned!</span>`;
+        }
+      } else {
+        badgeElem.innerHTML = `<span class='badge' style='background:red;color:white;'>❌ Score below 7! Retry needed.</span>`;
+        nextStageBtn.classList.add("hidden");
+        retryBtn.classList.remove("hidden");
+      }
+    }
+
+    function goToNextStage() {
+      if (stage === "easy") stage = "medium";
+      else if (stage === "medium") stage = "hard";
+      stageTitle.textContent = `Stage: ${stage.charAt(0).toUpperCase() + stage.slice(1)}`;
+      startStage();
+    }
+
+    function retryStage() {
+      startStage();
+    }
+
+    function shuffle(arr) {
+      return arr.sort(() => Math.random() - 0.5);
+    }
+
+    startStage();
+  </script>
+</body>
+</html>

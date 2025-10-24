@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Friction & Rigid Body Dynamics</title>
+<style>
+  body {
+    font-family: "Poppins", sans-serif;
+    background: linear-gradient(135deg, #1f1c2c, #928dab);
+    color: white;
+    text-align: center;
+    margin: 0;
+    padding: 0;
+  }
+
+  header {
+    background: rgba(255,255,255,0.1);
+    padding: 20px;
+    font-size: 1.8rem;
+    font-weight: bold;
+    letter-spacing: 1px;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.3);
+  }
+
+  .container {
+    max-width: 750px;
+    margin: 40px auto;
+    background: rgba(255,255,255,0.1);
+    padding: 25px;
+    border-radius: 15px;
+    box-shadow: 0 6px 25px rgba(0,0,0,0.4);
+  }
+
+  .btn {
+    background: #00b4d8;
+    color: white;
+    padding: 12px 20px;
+    border: none;
+    border-radius: 12px;
+    margin: 10px;
+    font-size: 1rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.3s;
+  }
+
+  .btn:hover { background: #0096c7; transform: scale(1.05); }
+
+  .option {
+    background: rgba(255,255,255,0.2);
+    border: none;
+    border-radius: 10px;
+    color: #fff;
+    padding: 10px;
+    margin: 8px;
+    width: 80%;
+    cursor: pointer;
+    font-size: 1rem;
+    transition: 0.3s;
+  }
+
+  .option:hover { background: rgba(255,255,255,0.35); }
+
+  .hidden { display: none; }
+
+  .badge {
+    background: gold;
+    color: black;
+    padding: 10px 20px;
+    border-radius: 15px;
+    font-weight: bold;
+    font-size: 1.2rem;
+    animation: shine 1s infinite alternate;
+  }
+
+  @keyframes shine {
+    from { box-shadow: 0 0 10px gold; }
+    to { box-shadow: 0 0 25px gold; }
+  }
+
+  .encourage {
+    font-size: 1.3rem;
+    color: #00ffcc;
+    animation: pulse 1.5s infinite;
+  }
+
+  @keyframes pulse {
+    0% { transform: scale(1); opacity: 1; }
+    50% { transform: scale(1.1); opacity: 0.8; }
+    100% { transform: scale(1); opacity: 1; }
+  }
+</style>
+</head>
+<body>
+
+<header>⚙️ Engineering Mechanics - Friction & Rigid Body Dynamics</header>
+
+<div class="container">
+  <h2 id="level-title">Level 1: Easy</h2>
+  <p id="question"></p>
+  <div id="options"></div>
+  <button id="next-btn" class="btn hidden" onclick="nextQuestion()">Next</button>
+
+  <div id="result" class="hidden">
+    <h3 id="score"></h3>
+    <p id="encourage-text" class="encourage hidden"></p>
+    <button class="btn" id="retry-btn" onclick="retry()">🔁 Retry</button>
+    <button class="btn" id="next-level-btn" onclick="nextLevel()">➡ Next Level</button>
+    <div id="badge" class="hidden"></div>
+  </div>
+</div>
+
+<script>
+  const levels = ["Easy", "Medium", "Hard"];
+  let currentLevel = 0;
+  let currentQuestion = 0;
+  let score = 0;
+
+  const questionElem = document.getElementById("question");
+  const optionsElem = document.getElementById("options");
+  const nextBtn = document.getElementById("next-btn");
+  const resultElem = document.getElementById("result");
+  const scoreElem = document.getElementById("score");
+  const retryBtn = document.getElementById("retry-btn");
+  const nextLevelBtn = document.getElementById("next-level-btn");
+  const badgeElem = document.getElementById("badge");
+  const encourageText = document.getElementById("encourage-text");
+
+  const questionBank = {
+    Easy: [
+      { q: "Friction always acts in the direction:", o: ["Opposite to motion", "Same as motion", "Upward", "Downward"], a: "Opposite to motion" },
+      { q: "Unit of coefficient of friction is:", o: ["Dimensionless", "N", "m/s²", "kg"], a: "Dimensionless" },
+      { q: "Static friction is always:", o: ["Greater than kinetic", "Less than kinetic", "Equal to rolling", "Zero"], a: "Greater than kinetic" },
+      { q: "Limiting friction occurs:", o: ["Just before motion starts", "During motion", "After rest", "At zero speed"], a: "Just before motion starts" },
+      { q: "Kinetic friction acts when the body is:", o: ["Moving", "At rest", "Falling", "Rotating only"], a: "Moving" },
+      { q: "Which friction is maximum?", o: ["Static", "Kinetic", "Rolling", "All equal"], a: "Static" },
+      { q: "Angle of friction is the angle between:", o: ["Normal & Resultant", "Normal & Force", "Force & Surface", "Weight & Normal"], a: "Normal & Resultant" },
+      { q: "The rolling friction is:", o: ["Less than sliding", "More than sliding", "Equal to static", "Zero"], a: "Less than sliding" },
+      { q: "The force required to start motion is:", o: ["Limiting friction", "Rolling friction", "Normal reaction", "Inertia"], a: "Limiting friction" },
+      { q: "Coefficient of friction μ = ?", o: ["F/N", "N/F", "F×N", "N×a"], a: "F/N" }
+    ],
+    Medium: [
+      { q: "Moment is the product of:", o: ["Force and perpendicular distance", "Force and time", "Force and velocity", "Mass and acceleration"], a: "Force and perpendicular distance" },
+      { q: "Unit of torque is:", o: ["N·m", "J", "N/m", "kg·m/s²"], a: "N·m" },
+      { q: "Rigid body means:", o: ["No deformation", "Elastic", "Plastic", "Compressible"], a: "No deformation" },
+      { q: "The line of action of force passes through:", o: ["Point of application", "Center of mass", "Centroid", "Moment center"], a: "Point of application" },
+      { q: "Parallel forces have:", o: ["Same or opposite directions", "Different planes", "Different lines", "None"], a: "Same or opposite directions" },
+      { q: "Moment of a couple is:", o: ["Force × Distance", "Force/Distance", "Force × Time", "Mass × Acceleration"], a: "Force × Distance" },
+      { q: "If the resultant of two equal and opposite forces acts at different points, it forms:", o: ["A couple", "Zero force", "Equilibrium", "Parallel force"], a: "A couple" },
+      { q: "Conditions for equilibrium are:", o: ["ΣF=0, ΣM=0", "ΣF≠0", "ΣM≠0", "None"], a: "ΣF=0, ΣM=0" },
+      { q: "Unit of angular acceleration is:", o: ["rad/s²", "m/s²", "N·m", "J"], a: "rad/s²" },
+      { q: "If torque increases, angular acceleration:", o: ["Increases", "Decreases", "Constant", "Zero"], a: "Increases" }
+    ],
+    Hard: [
+      { q: "Moment of inertia depends on:", o: ["Mass & its distribution", "Force", "Speed", "Weight only"], a: "Mass & its distribution" },
+      { q: "Angular momentum L =", o: ["Iω", "m×v", "F×t", "m×r"], a: "Iω" },
+      { q: "If no external torque acts, angular momentum is:", o: ["Conserved", "Zero", "Lost", "Doubled"], a: "Conserved" },
+      { q: "Rolling motion is a combination of:", o: ["Rotation + Translation", "Translation only", "Vibration", "Oscillation"], a: "Rotation + Translation" },
+      { q: "Coefficient of rolling friction is:", o: ["Very small", "Large", "Equal to sliding", "Zero"], a: "Very small" },
+      { q: "Power in rotational motion = ?", o: ["Torque × ω", "F×v", "mgh/t", "I×α"], a: "Torque × ω" },
+      { q: "Kinetic energy of rotation = ?", o: ["½Iω²", "Iω", "I/ω", "½mv²"], a: "½Iω²" },
+      { q: "In pure rolling, velocity at point of contact =", o: ["Zero", "Maximum", "Constant", "Infinite"], a: "Zero" },
+      { q: "If torque = 0, then angular acceleration =", o: ["Zero", "Max", "Constant", "Infinite"], a: "Zero" },
+      { q: "Dynamic equilibrium means:", o: ["Uniform motion with zero net force", "No motion", "Rotation only", "Rest"], a: "Uniform motion with zero net force" }
+    ]
+  };
+
+  let questions = [];
+
+  function startLevel() {
+    const level = levels[currentLevel];
+    document.getElementById("level-title").textContent = `Level ${currentLevel + 1}: ${level}`;
+    questions = questionBank[level].sort(() => Math.random() - 0.5);
+    currentQuestion = 0;
+    score = 0;
+    resultElem.classList.add("hidden");
+    nextBtn.classList.add("hidden");
+    encourageText.classList.add("hidden");
+    loadQuestion();
+  }
+
+  function loadQuestion() {
+    const q = questions[currentQuestion];
+    questionElem.textContent = q.q;
+    optionsElem.innerHTML = "";
+    q.o.forEach(opt => {
+      const btn = document.createElement("button");
+      btn.textContent = opt;
+      btn.classList.add("option");
+      btn.onclick = () => checkAnswer(opt);
+      optionsElem.appendChild(btn);
+    });
+  }
+
+  function checkAnswer(selected) {
+    const correct = questions[currentQuestion].a;
+    const options = document.querySelectorAll(".option");
+    options.forEach(opt => {
+      opt.disabled = true;
+      if (opt.textContent === correct) opt.style.background = "#16a34a";
+      else if (opt.textContent === selected) opt.style.background = "#dc2626";
+    });
+    if (selected === correct) score++;
+    nextBtn.classList.remove("hidden");
+  }
+
+  function nextQuestion() {
+    currentQuestion++;
+    if (currentQuestion < questions.length) {
+      nextBtn.classList.add("hidden");
+      loadQuestion();
+    } else showResult();
+  }
+
+  function showResult() {
+    questionElem.textContent = "";
+    optionsElem.innerHTML = "";
+    nextBtn.classList.add("hidden");
+    resultElem.classList.remove("hidden");
+    scoreElem.textContent = `You scored ${score} / ${questions.length}`;
+    if (score < 7) {
+      encourageText.textContent = "😕 Try again! You can do it!";
+      encourageText.classList.remove("hidden");
+      retryBtn.classList.remove("hidden");
+      nextLevelBtn.classList.add("hidden");
+    } else {
+      encourageText.textContent = "🎉 Great job! You're ready for the next challenge!";
+      encourageText.classList.remove("hidden");
+      retryBtn.classList.add("hidden");
+      nextLevelBtn.classList.remove("hidden");
+    }
+  }
+
+  function retry() { startLevel(); }
+
+  function nextLevel() {
+    currentLevel++;
+    if (currentLevel < levels.length) startLevel();
+    else {
+      document.querySelector(".container").innerHTML = `
+        <h2>🏆 Congratulations!</h2>
+        <p>You have completed all 3 levels of <strong>Friction & Rigid Body Dynamics</strong>!</p>
+        <div class='badge'>🥇 Golden Badge Earned!</div>
+        <p class='encourage'>✨ Keep it up, future engineer!</p>
+      `;
+    }
+  }
+
+  startLevel();
+</script>
+</body>
+</html>

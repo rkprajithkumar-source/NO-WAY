@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Equilibrium of Rigid Bodies</title>
+<style>
+  body {
+    font-family: "Poppins", sans-serif;
+    background: linear-gradient(135deg, #283048, #859398);
+    color: #fff;
+    margin: 0;
+    padding: 0;
+    text-align: center;
+  }
+
+  header {
+    background: rgba(0,0,0,0.6);
+    padding: 20px;
+    font-size: 1.8rem;
+    font-weight: bold;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    box-shadow: 0 4px 10px rgba(0,0,0,0.3);
+  }
+
+  .container {
+    max-width: 750px;
+    margin: 40px auto;
+    background: rgba(255,255,255,0.1);
+    padding: 25px;
+    border-radius: 15px;
+    box-shadow: 0 6px 20px rgba(0,0,0,0.3);
+  }
+
+  .btn {
+    background: #00b4d8;
+    color: white;
+    padding: 12px 20px;
+    border: none;
+    border-radius: 12px;
+    margin: 10px;
+    font-size: 1rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.3s;
+  }
+
+  .btn:hover { background: #0096c7; transform: scale(1.05); }
+
+  .option {
+    background: rgba(255,255,255,0.2);
+    border: none;
+    border-radius: 10px;
+    color: #fff;
+    padding: 10px;
+    margin: 8px;
+    width: 80%;
+    cursor: pointer;
+    font-size: 1rem;
+    transition: 0.3s;
+  }
+
+  .option:hover { background: rgba(255,255,255,0.35); }
+
+  .hidden { display: none; }
+
+  .badge {
+    background: gold;
+    color: black;
+    padding: 8px 15px;
+    border-radius: 10px;
+    font-weight: 700;
+    font-size: 1.2rem;
+    animation: shine 1s infinite alternate;
+  }
+
+  @keyframes shine {
+    from { box-shadow: 0 0 10px gold; }
+    to { box-shadow: 0 0 25px gold; }
+  }
+</style>
+</head>
+<body>
+
+<header>⚙️ Engineering Mechanics - Equilibrium of Rigid Bodies</header>
+
+<div class="container">
+  <h2 id="level-title">Level 1: Easy</h2>
+  <p id="question"></p>
+  <div id="options"></div>
+  <button id="next-btn" class="btn hidden" onclick="nextQuestion()">Next</button>
+
+  <div id="result" class="hidden">
+    <h3 id="score"></h3>
+    <button class="btn" id="retry-btn" onclick="retry()">🔁 Retry</button>
+    <button class="btn" id="next-level-btn" onclick="nextLevel()">➡ Next Level</button>
+    <div id="badge" class="hidden"></div>
+  </div>
+</div>
+
+<script>
+  const levels = ["Easy", "Medium", "Hard"];
+  let currentLevel = 0;
+  let currentQuestion = 0;
+  let score = 0;
+
+  const questionElem = document.getElementById("question");
+  const optionsElem = document.getElementById("options");
+  const nextBtn = document.getElementById("next-btn");
+  const resultElem = document.getElementById("result");
+  const scoreElem = document.getElementById("score");
+  const retryBtn = document.getElementById("retry-btn");
+  const nextLevelBtn = document.getElementById("next-level-btn");
+  const badgeElem = document.getElementById("badge");
+
+  // Randomized questions for each level
+  const questionBank = {
+    Easy: [
+      { q: "When is a body said to be in equilibrium?", o: ["When resultant force = 0", "When resultant force ≠ 0", "When torque = 0 only", "Always at rest"], a: "When resultant force = 0" },
+      { q: "What condition must be satisfied for equilibrium of a rigid body?", o: ["ΣF = 0", "ΣM = 0", "Both ΣF = 0 and ΣM = 0", "ΣF = ΣM"], a: "Both ΣF = 0 and ΣM = 0" },
+      { q: "For equilibrium in 2D, the number of equations required is:", o: ["2", "3", "4", "5"], a: "3" },
+      { q: "The line of action of force passes through:", o: ["Centre of gravity", "Centroid", "Axis of rotation", "None"], a: "Centre of gravity" },
+      { q: "Which theorem helps resolve moments?", o: ["Lami’s", "Varignon’s", "Pythagoras", "Bernoulli’s"], a: "Varignon’s" },
+      { q: "A body will rotate if:", o: ["ΣM ≠ 0", "ΣM = 0", "ΣF = 0", "ΣF ≠ 0"], a: "ΣM ≠ 0" },
+      { q: "A couple produces:", o: ["Translation", "Rotation", "No motion", "Both"], a: "Rotation" },
+      { q: "When resultant of all forces passes through the centroid, the body is:", o: ["In motion", "In equilibrium", "Accelerating", "At rest only"], a: "In equilibrium" },
+      { q: "A lever is an example of:", o: ["Couple", "Moment", "Equilibrium", "Force system"], a: "Moment" },
+      { q: "In a simply supported beam, equilibrium is maintained by:", o: ["Supports reactions", "Loads", "Moments", "None"], a: "Supports reactions" }
+    ],
+    Medium: [
+      { q: "Conditions of equilibrium for a plane body are:", o: ["ΣFx = 0, ΣFy = 0, ΣM = 0", "ΣFx = ΣFy", "ΣFx = ΣM", "ΣFy = ΣM"], a: "ΣFx = 0, ΣFy = 0, ΣM = 0" },
+      { q: "The resultant of concurrent forces in equilibrium is:", o: ["Zero", "Maximum", "Minimum", "Infinite"], a: "Zero" },
+      { q: "In static equilibrium, acceleration is:", o: ["Zero", "Constant", "Variable", "Infinite"], a: "Zero" },
+      { q: "A beam under uniform load is in equilibrium when:", o: ["ΣF = 0", "ΣM = 0", "Both ΣF = 0 and ΣM = 0", "ΣF = ΣM"], a: "Both ΣF = 0 and ΣM = 0" },
+      { q: "Moments cause:", o: ["Translation", "Rotation", "Deformation", "Expansion"], a: "Rotation" },
+      { q: "Equilibrium of coplanar forces needs:", o: ["ΣFx=0, ΣFy=0, ΣM=0", "ΣFx=ΣFy", "ΣM=0 only", "None"], a: "ΣFx=0, ΣFy=0, ΣM=0" },
+      { q: "Couples have:", o: ["Force only", "Moment only", "Force and moment", "None"], a: "Moment only" },
+      { q: "Varignon’s theorem states:", o: ["Moment of a force = Sum of component moments", "ΣM=0", "Force × Distance", "None"], a: "Moment of a force = Sum of component moments" },
+      { q: "In 3D equilibrium, number of equations required:", o: ["3", "6", "9", "12"], a: "6" },
+      { q: "Equilibrium of rigid body in space means:", o: ["No translation or rotation", "Only translation", "Only rotation", "Both occur"], a: "No translation or rotation" }
+    ],
+    Hard: [
+      { q: "Moment of couple acting on a rigid body is:", o: ["Equal", "Independent of point", "Dependent on axis", "Zero"], a: "Independent of point" },
+      { q: "If resultant = 0 and moment ≠ 0, body will:", o: ["Translate", "Rotate", "Rest", "Vibrate"], a: "Rotate" },
+      { q: "For equilibrium in space: ΣFx=ΣFy=ΣFz=ΣMx=ΣMy=ΣMz=", o: ["Zero", "One", "Variable", "Constant"], a: "Zero" },
+      { q: "The algebraic sum of moments for equilibrium is:", o: ["Zero", "Positive", "Negative", "Constant"], a: "Zero" },
+      { q: "Moment of a couple is the product of:", o: ["Force and distance", "Mass and distance", "Area and force", "Power and time"], a: "Force and distance" },
+      { q: "The line of action of resultant force in equilibrium passes through:", o: ["Centroid", "CG", "Any point", "Point of concurrency"], a: "Point of concurrency" },
+      { q: "Three coplanar forces are in equilibrium if:", o: ["They form a triangle", "They are parallel", "They intersect at one point", "All"], a: "They intersect at one point" },
+      { q: "If a beam is simply supported and carries a load at center, reactions are:", o: ["Equal", "Unequal", "Zero", "Opposite"], a: "Equal" },
+      { q: "For equilibrium, total moment about any point:", o: ["Zero", "Constant", "Equal to force", "Variable"], a: "Zero" },
+      { q: "A couple produces:", o: ["Pure moment", "Force", "Rotation and translation", "None"], a: "Pure moment" }
+    ]
+  };
+
+  let questions = [];
+
+  function startLevel() {
+    const level = levels[currentLevel];
+    document.getElementById("level-title").textContent = `Level ${currentLevel + 1}: ${level}`;
+    questions = questionBank[level].sort(() => Math.random() - 0.5); // shuffle
+    currentQuestion = 0;
+    score = 0;
+    resultElem.classList.add("hidden");
+    nextBtn.classList.add("hidden");
+    loadQuestion();
+  }
+
+  function loadQuestion() {
+    const q = questions[currentQuestion];
+    questionElem.textContent = q.q;
+    optionsElem.innerHTML = "";
+    q.o.forEach(opt => {
+      const btn = document.createElement("button");
+      btn.textContent = opt;
+      btn.classList.add("option");
+      btn.onclick = () => checkAnswer(opt);
+      optionsElem.appendChild(btn);
+    });
+  }
+
+  function checkAnswer(selected) {
+    const correct = questions[currentQuestion].a;
+    const options = document.querySelectorAll(".option");
+    options.forEach(opt => {
+      opt.disabled = true;
+      if (opt.textContent === correct) opt.style.background = "#16a34a";
+      else if (opt.textContent === selected) opt.style.background = "#dc2626";
+    });
+    if (selected === correct) score++;
+    nextBtn.classList.remove("hidden");
+  }
+
+  function nextQuestion() {
+    currentQuestion++;
+    if (currentQuestion < questions.length) {
+      nextBtn.classList.add("hidden");
+      loadQuestion();
+    } else showResult();
+  }
+
+  function showResult() {
+    questionElem.textContent = "";
+    optionsElem.innerHTML = "";
+    nextBtn.classList.add("hidden");
+    resultElem.classList.remove("hidden");
+    scoreElem.textContent = `You scored ${score} / ${questions.length}`;
+    if (score < 7) {
+      retryBtn.classList.remove("hidden");
+      nextLevelBtn.classList.add("hidden");
+    } else {
+      retryBtn.classList.add("hidden");
+      nextLevelBtn.classList.remove("hidden");
+    }
+  }
+
+  function retry() { startLevel(); }
+
+  function nextLevel() {
+    currentLevel++;
+    if (currentLevel < levels.length) startLevel();
+    else {
+      document.querySelector(".container").innerHTML = `
+        <h2>🏆 Congratulations!</h2>
+        <p>You have completed all 3 levels of Equilibrium of Rigid Bodies!</p>
+        <div class='badge'>🥇 Golden Badge Earned!</div>
+      `;
+    }
+  }
+
+  // Start quiz
+  startLevel();
+</script>
+</body>
+</html>
